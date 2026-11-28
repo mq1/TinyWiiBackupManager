@@ -5,10 +5,7 @@ use anyhow::Result;
 use jiff::Timestamp;
 use serde::Deserialize;
 use size::Size;
-use std::{
-    hash::{Hash, Hasher},
-    path::Path,
-};
+use std::path::Path;
 use twbm_common::util::make_search_term;
 use twbm_http::{download_and_extract_zip, download_and_send_via_wiiload, download_file};
 
@@ -153,11 +150,5 @@ impl OscApp {
 
     pub fn osc_url(&self) -> &str {
         &self.osc_url
-    }
-}
-
-impl Hash for OscApp {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.meta.slug.hash(state);
     }
 }

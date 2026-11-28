@@ -4,9 +4,9 @@
 use anyhow::{Context, Result};
 use itertools::Itertools;
 use std::{
+    cmp::Ordering,
     ffi::OsStr,
     fs::File,
-    hash::{Hash, Hasher},
     path::{Path, PathBuf},
 };
 use wii_disc_info::game_id::GameID;
@@ -16,8 +16,7 @@ use zip::ZipArchive;
 pub struct ImportEntry {
     pub path: PathBuf,
     pub meta: wii_disc_info::Meta,
-    pub is_disc1: bool,
-    pub is_disc2: bool,
+    id: [u8; 5],
 }
 
 impl ImportEntry {
@@ -37,21 +36,26 @@ impl ImportEntry {
             wii_disc_info::Meta::read(&mut f)?
         };
 
-        let is_disc1 = filename.contains("(Disc 1)");
-        let is_disc2 = filename.contains("(Disc 2)");
+        let id = {
+            let game_id = meta.game_id().to_u32().to_ne_bytes();
+            let is_disc1 = filename.contains("(Disc 1)");
+            let is_disc2 = filename.contains("(Disc 2)");
 
-        Ok(Self {
-            path,
-            meta,
-            is_disc1,
-            is_disc2,
-        })
+            let mut buf = [0; 5];
+
+            buf[0..4].copy_from_slice(&game_id);
+            buf[4] = is_disc1 as u8 | ((is_disc2 as u8) << 1);
+
+            buf
+        };
+
+        Ok(Self { path, meta, id })
     }
 
     #[must_use]
     #[inline]
     fn is_multidisc(&self) -> bool {
-        self.is_disc1 || self.is_disc2
+        self.id[5] != 0
     }
 
     #[must_use]
@@ -69,19 +73,20 @@ impl ImportEntry {
 
 impl PartialEq for ImportEntry {
     fn eq(&self, other: &Self) -> bool {
-        self.meta.game_id() == other.meta.game_id()
-            && self.is_disc1 == other.is_disc1
-            && self.is_disc2 == other.is_disc2
+        self.id.eq(&other.id)
+    }
+}
+impl Eq for ImportEntry {}
+
+impl PartialOrd for ImportEntry {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
     }
 }
 
-impl Eq for ImportEntry {}
-
-impl Hash for ImportEntry {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.meta.game_id().hash(state);
-        self.is_disc1.hash(state);
-        self.is_disc2.hash(state);
+impl Ord for ImportEntry {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.id.cmp(&other.id)
     }
 }
 
@@ -89,14 +94,18 @@ pub fn keep_valid_games(
     games: impl IntoIterator<Item = PathBuf>,
     existing_ids: &[GameID],
 ) -> Vec<ImportEntry> {
-    games
+    let mut entries = games
         .into_iter()
         .map(ImportEntry::new)
         .filter_map(Result::ok)
-        .unique()
-        .filter(|entry| {
-            // filter out existing games; if it's a dual disc, try anyways
-            entry.is_multidisc() || !existing_ids.contains(&entry.meta.game_id())
-        })
-        .collect()
+        .collect_vec();
+
+    // remove duplicates
+    entries.sort_unstable();
+    entries.dedup();
+
+    // filter out existing games; if it's a dual disc, try anyways
+    entries.retain(|entry| entry.is_multidisc() || !existing_ids.contains(&entry.meta.game_id()));
+
+    entries
 }
