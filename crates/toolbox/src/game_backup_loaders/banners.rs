@@ -14,14 +14,14 @@ pub fn download_banner(game_id: GameID, root_dir: &Path) -> Result<()> {
         .join(game_id.as_str())
         .with_added_extension("bnr");
 
-    let fallback = format!("https://banner.rc24.xyz/{}.bnr", game_id.as_partial_str());
+    let fallback = format!("https://banner.rc24.xyz/{}.bnr", &game_id.as_str()[..3]);
 
     let _ = download_file_with_fallback(&uri, &dest, &fallback)?;
     Ok(())
 }
 
 fn is_ngc(game_id: &GameID) -> bool {
-    let system_code = game_id.system_code();
+    let system_code = game_id.as_bytes()[0];
     system_code == b'D' || system_code == b'G'
 }
 

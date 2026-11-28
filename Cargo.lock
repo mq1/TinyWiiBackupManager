@@ -4734,9 +4734,9 @@ dependencies = [
 
 [[package]]
 name = "wii-disc-info"
-version = "0.11.1"
+version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4c2a01e7835f4885110137a65e49424dc5ab3c39ed3635938afef3c561d205a"
+checksum = "ae6e0acd1e2b471e0f5239582db0434e0244002b9affb304af713ebe00dec316"
 dependencies = [
  "futures-lite",
  "miniz_oxide 0.9.1",
