@@ -16,7 +16,7 @@ use zip::ZipArchive;
 pub struct ImportEntry {
     pub path: PathBuf,
     pub meta: wii_disc_info::Meta,
-    id: [u8; 5],
+    id: u64,
 }
 
 impl ImportEntry {
@@ -37,16 +37,12 @@ impl ImportEntry {
         };
 
         let id = {
-            let game_id = meta.game_id().to_u32().to_ne_bytes();
-            let is_disc1 = filename.contains("(Disc 1)");
-            let is_disc2 = filename.contains("(Disc 2)");
+            let mut buf = [0u8; 8];
+            buf[..6].copy_from_slice(meta.game_id().as_bytes());
+            buf[6] = filename.contains("(Disc 1)") as u8;
+            buf[7] = filename.contains("(Disc 2)") as u8;
 
-            let mut buf = [0; 5];
-
-            buf[0..4].copy_from_slice(&game_id);
-            buf[4] = is_disc1 as u8 | ((is_disc2 as u8) << 1);
-
-            buf
+            u64::from_le_bytes(buf)
         };
 
         Ok(Self { path, meta, id })
@@ -55,7 +51,7 @@ impl ImportEntry {
     #[must_use]
     #[inline]
     fn is_multidisc(&self) -> bool {
-        self.id[5] != 0
+        (self.id >> 48) != 0
     }
 
     #[must_use]
