@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use semver::Version;
-use twbm_http::get_string;
+use twbm_http::{get_string, timeout::GENERIC_API};
 
 const fn parse_u64(s: &str) -> u64 {
     match u64::from_str_radix(s, 10) {
@@ -39,12 +39,12 @@ impl UpdatesManager {
         }
 
         let res = (move || {
-            let resp = get_string(URL)?;
+            let resp = get_string(URL, GENERIC_API)?;
             let resp = serde_json::from_str::<Response<'_>>(&resp)?;
 
             let version = match resp.tag_name.strip_prefix('v') {
                 Some(v) => v,
-                None => &resp.tag_name,
+                None => resp.tag_name,
             };
 
             let version = Version::parse(version)?;

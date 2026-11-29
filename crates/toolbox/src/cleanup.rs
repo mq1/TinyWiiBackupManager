@@ -92,7 +92,7 @@ fn adopt_orphaned_discs(games_dir: &Path) -> Result<()> {
     let entries = scan_dir_for_discs(games_dir)?;
 
     for (path, meta) in entries {
-        let new_parent_name = make_game_dir_name(meta.game_id(), meta.game_title());
+        let new_parent_name = make_game_dir_name(meta.game_id().as_str(), meta.game_title());
         let new_disc_filename = make_disc_filename(&path, &meta);
 
         let new_disc_parent = games_dir.join(new_parent_name);
@@ -152,7 +152,7 @@ fn readopt_parented_discs(games_dir: &Path) -> Result<()> {
         }
 
         let (_, meta) = &discs[0];
-        let new_dir_name = make_game_dir_name(meta.game_id(), meta.game_title());
+        let new_dir_name = make_game_dir_name(meta.game_id().as_str(), meta.game_title());
         let new_path = path.with_file_name(new_dir_name);
 
         if !new_path.exists() {

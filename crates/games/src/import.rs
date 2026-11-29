@@ -240,7 +240,7 @@ pub fn get_filename(
 }
 
 fn make_game_dir(base_dir: &Path, game_id: GameID, fallback_title: &str) -> Result<PathBuf> {
-    let dir_name = make_game_dir_name(game_id, fallback_title);
+    let dir_name = make_game_dir_name(game_id.as_str(), fallback_title);
     let path = base_dir.join(dir_name);
 
     fs::create_dir_all(&path)?;

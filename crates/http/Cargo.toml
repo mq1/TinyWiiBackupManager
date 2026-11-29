@@ -14,10 +14,8 @@ bundled-tls = ["minreq/https-rustls-probe"] # uses bundled tls + os certificates
 
 [dependencies]
 minreq = "3"
-twbm-common = { path = "../common" }
 anyhow = { workspace = true }
 zip = { workspace = true }
-wiiload = { workspace = true }
 
 [lints]
 workspace = true

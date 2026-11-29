@@ -7,7 +7,7 @@ use serde::Deserialize;
 use size::Size;
 use std::path::Path;
 use twbm_common::util::make_search_term;
-use twbm_http::{download_and_extract_zip, download_and_send_via_wiiload, download_file};
+use twbm_http::{download_and_extract_zip, download_file};
 
 fn make_osc_url(slug: &str) -> Box<str> {
     const BASE: &str = "https://oscwii.org/library/app/";
@@ -100,8 +100,8 @@ impl OscApp {
         download_and_extract_zip(&self.meta.assets.archive.url, root_dir)
     }
 
-    pub fn wiiload(&self, wii_ip: &str) -> Result<Vec<String>> {
-        download_and_send_via_wiiload(&self.meta.assets.archive.url, wii_ip)
+    pub fn archive_url(&self) -> &str {
+        &self.meta.assets.archive.url
     }
 
     pub fn version(&self) -> &str {

@@ -5,8 +5,21 @@ use anyhow::{Context, Result};
 use std::{
     borrow::Cow,
     io::{Cursor, Read, Seek},
+    net::{IpAddr, SocketAddr, TcpStream},
+    time::Duration,
 };
+use twbm_http::timeout::CONNECT_TO_WII;
+use wiiload::WIILOAD_PORT;
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
+
+pub fn connect(wii_ip: &str) -> Result<TcpStream> {
+    let wii_ip = wii_ip.parse::<IpAddr>()?;
+    let addr = SocketAddr::new(wii_ip, WIILOAD_PORT);
+    let timeout = Duration::from_secs(CONNECT_TO_WII);
+
+    let stream = TcpStream::connect_timeout(&addr, timeout)?;
+    Ok(stream)
+}
 
 fn is_app_main_file(filename: &str) -> bool {
     filename.ends_with("boot.dol") || filename.ends_with("boot.elf")
@@ -22,7 +35,7 @@ fn find_app_main_file(
         .map(Cow::into_owned)
 }
 
-pub fn rebuild_zip<R: Read + Seek>(reader: &mut R) -> Result<(Vec<u8>, Vec<String>)> {
+pub fn rebuild_zip<R: Read + Seek>(reader: R) -> Result<(Vec<u8>, Vec<String>)> {
     let mut archive = ZipArchive::new(reader)?;
 
     let options = SimpleFileOptions::default()

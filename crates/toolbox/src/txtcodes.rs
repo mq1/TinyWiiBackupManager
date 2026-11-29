@@ -34,7 +34,7 @@ pub fn download_cheats(game_id: GameID, config: &ConfigContents) -> Result<()> {
             let data =
                 format!("format=Text&filename={game_id}&sysID=22&gamID={ghid}&download=true");
 
-            post_then_download_file(&uri, data, &dest)?;
+            post_then_download_file(&uri, data.as_bytes(), &dest)?;
         }
         TxtCodesSource::Rc24 => {
             let uri = format!("https://codes.rc24.xyz/txt.php?txt={game_id}");

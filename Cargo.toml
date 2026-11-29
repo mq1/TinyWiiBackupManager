@@ -13,6 +13,7 @@ members = [
   "crates/split-read",
   "crates/toolbox",
   "crates/updates",
+  "crates/wiiload",
 ]
 default-members = ["crates/gui"]
 
@@ -43,7 +44,6 @@ strum = "0.28"
 strum_macros = "0.28"
 fs_extra = "1"
 jiff = { version = "1", default-features = false, features = ["std", "serde"] }
-wiiload = { version = "0.9", features = ["async", "compression-async"] }
 twbm-http = { path = "./crates/http" }
 
 # tiny and fast release builds

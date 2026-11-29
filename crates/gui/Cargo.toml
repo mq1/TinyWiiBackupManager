@@ -66,9 +66,9 @@ twbm-idmap = { workspace = true }
 twbm-http = { workspace = true }
 twbm-osc = { path = "../osc" }
 twbm-updates = { path = "../updates", optional = true }
+twbm-wiiload = { path = "../wiiload" }
 itertools = { workspace = true }
 zip = { workspace = true }
-wiiload = { workspace = true }
 anyhow = { workspace = true }
 rfd = "0.18"
 strum = { workspace = true }

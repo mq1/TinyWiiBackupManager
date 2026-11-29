@@ -10,20 +10,14 @@ use crate::{
     state::AppState,
     ui::{dialogs, pages::Page},
 };
-use anyhow::{Context, Result};
+use anyhow::Result;
 use iced::Task;
 use smol::{
     channel::{bounded, unbounded},
-    fs::{self, File},
-    io::BufReader,
-    net::TcpStream,
+    fs::{self},
     unblock,
 };
-use std::{
-    ffi::OsStr,
-    path::{Path, PathBuf},
-};
-use twbm_common::wiiload_util;
+use std::path::{Path, PathBuf};
 use twbm_driveinfo::DriveInfoState;
 use twbm_games::{
     calc_sha1::calc_sha1, export::export_game, game::Game,
@@ -34,7 +28,6 @@ use twbm_osc::{app::OscApp, manager::OscAppManager};
 use twbm_toolbox::{
     ToolContext, ToolboxItem, covers::download_ui_covers, txtcodes::download_cheats,
 };
-use wiiload::WIILOAD_PORT;
 
 #[cfg(feature = "check-for-updates")]
 use twbm_updates::UpdatesManager;
@@ -221,44 +214,10 @@ impl AppState {
     }
 
     pub fn send_via_wiiload_task(&self, path: PathBuf) -> Task<Message> {
-        let wii_ip: Box<str> = self.config.contents.wii_ip.as_str().into();
+        let wii_ip = <Box<str>>::from(self.config.contents.wii_ip.as_str());
 
         Task::perform(
-            async move {
-                let filename: Box<str> = path
-                    .file_name()
-                    .and_then(OsStr::to_str)
-                    .context("invalid filename")?
-                    .into();
-
-                let is_zip = path
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"));
-
-                let mut conn = TcpStream::connect((wii_ip.as_ref(), WIILOAD_PORT)).await?;
-
-                let msg = if is_zip {
-                    let (data, excluded_files) = smol::unblock(move || {
-                        let mut file = std::fs::File::open(path)?;
-                        wiiload_util::rebuild_zip(&mut file)
-                    })
-                    .await?;
-
-                    wiiload::send_slice_async(&mut conn, &filename, &data[..]).await?;
-
-                    format!(
-                        "Sent {filename} to {wii_ip} ({} excluded files)",
-                        excluded_files.len()
-                    )
-                } else {
-                    let mut reader = BufReader::new(File::open(path).await?);
-                    wiiload::compress_then_send_async(&mut conn, &filename, &mut reader).await?;
-
-                    format!("Sent {filename} to {wii_ip}")
-                };
-
-                Ok::<_, anyhow::Error>(msg)
-            },
+            unblock(move || twbm_wiiload::send_file(&path, &wii_ip)),
             |res| Message::Notify(res.into()),
         )
     }
@@ -350,11 +309,12 @@ impl AppState {
     }
 
     pub fn send_osc_app_via_wiiload_task(&mut self, app: OscApp) -> Task<Message> {
-        let app_name: Box<str> = app.name().into();
-        let wii_ip: Box<str> = self.config.contents.wii_ip.as_str().into();
+        let uri = <Box<str>>::from(app.archive_url());
+        let wii_ip = <Box<str>>::from(self.config.contents.wii_ip.as_str());
 
         self.notifications.push(Notification::info(format!(
-            "Sending {app_name} via wiiload"
+            "Sending {} via wiiload",
+            app.name()
         )));
 
         Task::batch([
@@ -362,22 +322,9 @@ impl AppState {
                 .update(ConfigMessage::Write)
                 .map(Message::Config),
             Task::perform(
-                unblock({
-                    let wii_ip = wii_ip.clone();
-                    move || app.wiiload(&wii_ip)
-                }),
-                move |res| match res {
-                    Ok(excluded_files) if excluded_files.is_empty() => {
-                        Notification::success(format!("Sent {app_name} to {wii_ip}"))
-                    }
-                    Ok(excluded_files) => Notification::info(format!(
-                        "Sent {app_name} to {wii_ip} ({} excluded files)",
-                        excluded_files.len()
-                    )),
-                    Err(err) => Notification::error(err.to_string()),
-                },
-            )
-            .map(Message::Notify),
+                unblock(move || twbm_wiiload::download_and_send(&uri, &wii_ip)),
+                |res| Message::Notify(res.into()),
+            ),
         ])
     }
 

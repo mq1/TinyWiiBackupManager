@@ -3,4 +3,3 @@
 
 pub mod config_contents;
 pub mod util;
-pub mod wiiload_util;
