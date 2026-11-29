@@ -72,6 +72,13 @@ impl OscAppManager {
             Err(err) => OscAppManager::Errored(err.to_string()),
         }
     }
+
+    pub fn get_by_slug(&self, slug: &str) -> Option<&OscApp> {
+        match self {
+            Self::Loaded(osc) => osc.apps.get(slug),
+            _ => None,
+        }
+    }
 }
 
 impl OscAppList {

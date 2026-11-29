@@ -102,7 +102,7 @@ impl AppState {
         };
 
         let mount_point = <Box<Path>>::from(mount_point);
-        self.set_homebrew_apps(HomebrewAppManager::Loading);
+        self.homebrew = HomebrewAppManager::Loading;
 
         Task::perform(
             unblock(move || HomebrewAppManager::load(&mount_point)),

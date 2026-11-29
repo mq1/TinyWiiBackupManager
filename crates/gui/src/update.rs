@@ -90,7 +90,7 @@ impl AppState {
                 self.download_ui_covers_task()
             }
             Message::GotHomebrew(homebrew) => {
-                self.set_homebrew_apps(homebrew);
+                self.homebrew = homebrew;
                 Task::none()
             }
             Message::GotDrive(drive) => {
@@ -223,7 +223,7 @@ impl AppState {
             ]),
             Message::RefreshOscContents => self.load_osc_state_task(),
             Message::GotOsc(contents) => {
-                self.set_osc_contents(contents);
+                self.osc = contents;
 
                 if self.current_page == Page::Osc && matches!(self.osc, OscAppManager::Loaded(_)) {
                     self.reload_all_osc_icons();

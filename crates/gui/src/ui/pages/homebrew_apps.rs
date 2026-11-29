@@ -32,9 +32,7 @@ pub fn homebrew_apps(state: &AppState) -> Element<'_, Message> {
             let content: Element<'_, Message> = match state.config.contents.view_as {
                 ViewAs::Grid => apps
                     .iter_by(state.config.contents.sort_by)
-                    .map(|app| {
-                        homebrew_app_card(app, state.local_to_osc_app_map.get(app.dirname()))
-                    })
+                    .map(|app| homebrew_app_card(app, state.osc.get_by_slug(app.dirname())))
                     .collect::<Row<'_, _>>()
                     .spacing(10)
                     .wrap()
@@ -42,9 +40,7 @@ pub fn homebrew_apps(state: &AppState) -> Element<'_, Message> {
 
                 ViewAs::Table => my_card(
                     apps.iter_by(state.config.contents.sort_by)
-                        .map(|app| {
-                            homebrew_app_row(app, state.local_to_osc_app_map.get(app.dirname()))
-                        })
+                        .map(|app| homebrew_app_row(app, state.osc.get_by_slug(app.dirname())))
                         .intersperse_with(|| rule::horizontal(1).into())
                         .collect::<Column<'_, _>>(),
                 )
