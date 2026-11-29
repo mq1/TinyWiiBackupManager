@@ -8,6 +8,7 @@ use crate::{
         components::{my_card::my_card, my_sidebar_button::my_sidebar_button},
         pages::Page,
     },
+    util::updates::UpdatesManager,
 };
 use iced::{
     Element,
@@ -16,6 +17,18 @@ use iced::{
 use lucide_icons::Icon;
 
 pub fn sidebar(state: &AppState) -> Element<'_, Message> {
+    let app_updates: Element<'_, Message> = match &state.updates {
+        UpdatesManager::UpdateAvailable(v) => tooltip(
+            my_sidebar_button(&[Icon::BellPlus]).on_press_with(|| {
+                Message::Open("https://github.com/mq1/TinyWiiBackupManager/releases/latest".into())
+            }),
+            my_card(text!("New TinyWiiBackupManager version available: {v}")),
+            tooltip::Position::Right,
+        )
+        .into(),
+        _ => None::<Element<'_, Message>>.into(),
+    };
+
     column![
         tooltip(
             my_sidebar_button(&[Icon::Gamepad2])
@@ -53,19 +66,7 @@ pub fn sidebar(state: &AppState) -> Element<'_, Message> {
             tooltip::Position::Right
         ),
         space::vertical(),
-        state.new_version.as_ref().map(|new_version| {
-            tooltip(
-                my_sidebar_button(&[Icon::BellPlus]).on_press_with(|| {
-                    Message::Open(
-                        "https://github.com/mq1/TinyWiiBackupManager/releases/latest".into(),
-                    )
-                }),
-                my_card(text!(
-                    "New TinyWiiBackupManager version available: {new_version}"
-                )),
-                tooltip::Position::Right,
-            )
-        }),
+        app_updates,
         (!state.import_queue.is_empty()).then(|| {
             let import_queue_icon = if state.animation_state {
                 Icon::ArrowUp10

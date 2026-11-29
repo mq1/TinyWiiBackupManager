@@ -7,12 +7,12 @@ use crate::{
     message::Message,
     notifications::notification_list::NotificationList,
     ui::{modals::Modal, pages::Page, theme},
+    util::updates::UpdatesManager,
 };
 use iced::{
     Subscription, Task, Theme,
     time::{self, milliseconds},
 };
-use semver::Version;
 use std::path::Path;
 use twbm_common::config_contents::ThemePreference;
 use twbm_driveinfo::DriveInfoState;
@@ -34,7 +34,7 @@ pub struct AppState {
     pub import_queue: Vec<ImportEntry>,
     pub osc: OscAppManager,
     pub animation_state: bool,
-    pub new_version: Option<Version>,
+    pub updates: UpdatesManager,
 }
 
 impl AppState {
@@ -52,8 +52,8 @@ impl AppState {
                 import_queue: Vec::new(),
                 osc: OscAppManager::NotLoaded,
                 animation_state: false,
-                new_version: None,
                 long_operations: LongOperations::new(),
+                updates: UpdatesManager::Loading,
             };
 
             let task = state.init_task();

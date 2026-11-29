@@ -9,7 +9,7 @@ use crate::{
     osc,
     state::AppState,
     ui::{dialogs, pages::Page},
-    util::updates,
+    util::updates::UpdatesManager,
 };
 use anyhow::{Context, Result};
 use iced::Task;
@@ -45,11 +45,10 @@ impl AppState {
                 unblock(|| OscAppManager::load(self.data_dir, false)),
                 Message::GotOsc,
             ),
-            Task::perform(updates::check(), |res| match res {
-                Ok(Some(version)) => Message::GotUpdate(version),
-                Ok(None) => Message::NoOp,
-                Err(e) => Message::Notify(e.into()),
-            }),
+            Task::perform(
+                unblock(move || UpdatesManager::check()),
+                Message::GotUpdates,
+            ),
         ])
     }
 

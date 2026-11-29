@@ -268,8 +268,8 @@ impl AppState {
                     .map(LongOperationsMessage::SetConvert)
                     .map(Message::LongOperations)
             }
-            Message::GotUpdate(new_version) => {
-                self.new_version = Some(new_version);
+            Message::GotUpdates(updates) => {
+                self.updates = updates;
                 Task::none()
             }
             Message::TriggerImport => self.trigger_import_task(),

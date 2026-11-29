@@ -6,8 +6,8 @@ use crate::{
     long_operation::message::LongOperationsMessage,
     notifications::notification::Notification,
     ui::pages::Page,
+    util::updates::UpdatesManager,
 };
-use semver::Version;
 use std::{ffi::OsString, path::PathBuf};
 use twbm_driveinfo::DriveInfoState;
 use twbm_games::{game::Game, import_entry::ImportEntry, manager::GameManager};
@@ -71,7 +71,7 @@ pub enum Message {
     DownloadTxtCodes(Game),
     PickGameToConvert,
     ConvertGame(PathBuf, PathBuf),
-    GotUpdate(Version),
+    GotUpdates(UpdatesManager),
     TriggerImport,
     FileDropped(PathBuf),
     GotUpdatePartitionCheckResult(bool),
