@@ -14,11 +14,24 @@ LegalCopyright = "Copyright © 2026 Manuel Quarneti. Licensed under GPL-3.0-only
 
 [features]
 default = ["twbm-http/native-tls", "twbm-games/static-nod"]
+check-for-updates = ["twbm-updates"]
 
-dist-appimage = ["twbm-http/bundled-tls", "twbm-games/static-nod"]
+dist-appimage = [
+  "twbm-http/bundled-tls",
+  "twbm-games/static-nod",
+  "check-for-updates",
+]
 dist-flatpak = ["twbm-http/native-tls"]
-dist-windows = ["twbm-http/native-tls", "twbm-games/static-nod"]
-dist-macos = ["twbm-http/native-tls", "twbm-games/static-nod"]
+dist-windows = [
+  "twbm-http/native-tls",
+  "twbm-games/static-nod",
+  "check-for-updates",
+]
+dist-macos = [
+  "twbm-http/native-tls",
+  "twbm-games/static-nod",
+  "check-for-updates",
+]
 
 [dependencies]
 iced = { version = "0.14", default-features = false, features = [
@@ -50,13 +63,13 @@ twbm-homebrew = { path = "../homebrew" }
 twbm-driveinfo = { path = "../driveinfo" }
 twbm-toolbox = { path = "../toolbox" }
 twbm-idmap = { workspace = true }
-twbm-http = { path = "../http" }
+twbm-http = { workspace = true }
 twbm-osc = { path = "../osc" }
+twbm-updates = { path = "../updates", optional = true }
 itertools = { workspace = true }
 zip = { workspace = true }
 wiiload = { workspace = true }
 anyhow = { workspace = true }
-semver = "1"
 rfd = "0.18"
 strum = { workspace = true }
 strum_macros = { workspace = true }

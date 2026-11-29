@@ -14,7 +14,7 @@ itertools = { workspace = true }
 wii-disc-info = { workspace = true }
 twbm-idmap = { workspace = true }
 twbm-common = { path = "../common" }
-twbm-http = { path = "../http" }
+twbm-http = { workspace = true }
 
 [lints]
 workspace = true

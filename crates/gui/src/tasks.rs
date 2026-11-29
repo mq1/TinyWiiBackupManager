@@ -9,7 +9,6 @@ use crate::{
     osc,
     state::AppState,
     ui::{dialogs, pages::Page},
-    util::updates::UpdatesManager,
 };
 use anyhow::{Context, Result};
 use iced::Task;
@@ -37,6 +36,9 @@ use twbm_toolbox::{
 };
 use wiiload::WIILOAD_PORT;
 
+#[cfg(feature = "check-for-updates")]
+use twbm_updates::UpdatesManager;
+
 impl AppState {
     pub fn init_task(&self) -> Task<Message> {
         Task::batch([
@@ -45,6 +47,7 @@ impl AppState {
                 unblock(|| OscAppManager::load(self.data_dir, false)),
                 Message::GotOsc,
             ),
+            #[cfg(feature = "check-for-updates")]
             Task::perform(
                 unblock(move || UpdatesManager::check()),
                 Message::GotUpdates,

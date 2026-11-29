@@ -268,10 +268,6 @@ impl AppState {
                     .map(LongOperationsMessage::SetConvert)
                     .map(Message::LongOperations)
             }
-            Message::GotUpdates(updates) => {
-                self.updates = updates;
-                Task::none()
-            }
             Message::TriggerImport => self.trigger_import_task(),
             Message::FileDropped(path) => match self.current_page {
                 Page::Games => {
@@ -308,6 +304,12 @@ impl AppState {
                     .map(LongOperationsMessage::SetScrub)
                     .map(Message::LongOperations)
                     .chain(Task::done(Message::RefreshGamesAndApps))
+            }
+
+            #[cfg(feature = "check-for-updates")]
+            Message::GotUpdates(updates) => {
+                self.updates = updates;
+                Task::none()
             }
         }
     }

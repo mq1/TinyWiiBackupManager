@@ -20,7 +20,6 @@ dependencies = [
  "mundy",
  "open",
  "rfd",
- "semver",
  "serde",
  "serde_json",
  "sevenz-rust2",
@@ -36,6 +35,7 @@ dependencies = [
  "twbm-idmap",
  "twbm-osc",
  "twbm-toolbox",
+ "twbm-updates",
  "walkdir",
  "wgpu",
  "wii-disc-info",
@@ -4245,6 +4245,17 @@ dependencies = [
  "twbm-http",
  "twbm-idmap",
  "wii-disc-info",
+]
+
+[[package]]
+name = "twbm-updates"
+version = "6.2.0"
+dependencies = [
+ "anyhow",
+ "semver",
+ "serde",
+ "serde_json",
+ "twbm-http",
 ]
 
 [[package]]

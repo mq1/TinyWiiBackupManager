@@ -8,26 +8,34 @@ use crate::{
         components::{my_card::my_card, my_sidebar_button::my_sidebar_button},
         pages::Page,
     },
-    util::updates::UpdatesManager,
 };
 use iced::{
     Element,
-    widget::{column, space, text, tooltip},
+    widget::{column, space, tooltip},
 };
 use lucide_icons::Icon;
 
+#[cfg(feature = "check-for-updates")]
+use twbm_updates::UpdatesManager;
+
 pub fn sidebar(state: &AppState) -> Element<'_, Message> {
+    #[cfg(feature = "check-for-updates")]
     let app_updates: Element<'_, Message> = match &state.updates {
         UpdatesManager::UpdateAvailable(v) => tooltip(
             my_sidebar_button(&[Icon::BellPlus]).on_press_with(|| {
                 Message::Open("https://github.com/mq1/TinyWiiBackupManager/releases/latest".into())
             }),
-            my_card(text!("New TinyWiiBackupManager version available: {v}")),
+            my_card(iced::widget::text!(
+                "New TinyWiiBackupManager version available: {v}"
+            )),
             tooltip::Position::Right,
         )
         .into(),
         _ => None::<Element<'_, Message>>.into(),
     };
+
+    #[cfg(not(feature = "check-for-updates"))]
+    let app_updates = None::<Element<'_, Message>>;
 
     column![
         tooltip(

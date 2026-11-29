@@ -6,7 +6,6 @@ use crate::{
     long_operation::message::LongOperationsMessage,
     notifications::notification::Notification,
     ui::pages::Page,
-    util::updates::UpdatesManager,
 };
 use std::{ffi::OsString, path::PathBuf};
 use twbm_driveinfo::DriveInfoState;
@@ -15,6 +14,9 @@ use twbm_homebrew::{app::HomebrewApp, manager::HomebrewAppManager};
 use twbm_osc::{app::OscApp, manager::OscAppManager};
 use twbm_toolbox::ToolboxItem;
 use wii_disc_info::game_id::GameID;
+
+#[cfg(feature = "check-for-updates")]
+use twbm_updates::UpdatesManager;
 
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -71,10 +73,12 @@ pub enum Message {
     DownloadTxtCodes(Game),
     PickGameToConvert,
     ConvertGame(PathBuf, PathBuf),
-    GotUpdates(UpdatesManager),
     TriggerImport,
     FileDropped(PathBuf),
     GotUpdatePartitionCheckResult(bool),
     AskConfirmScrub(Game),
     Scrub(Game),
+
+    #[cfg(feature = "check-for-updates")]
+    GotUpdates(UpdatesManager),
 }

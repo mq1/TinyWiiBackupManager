@@ -7,7 +7,6 @@ use crate::{
     message::Message,
     notifications::notification_list::NotificationList,
     ui::{modals::Modal, pages::Page, theme},
-    util::updates::UpdatesManager,
 };
 use iced::{
     Subscription, Task, Theme,
@@ -20,6 +19,9 @@ use twbm_games::{import_entry::ImportEntry, manager::GameManager};
 use twbm_homebrew::manager::HomebrewAppManager;
 use twbm_osc::manager::OscAppManager;
 use wii_disc_info::game_id::GameID;
+
+#[cfg(feature = "check-for-updates")]
+use twbm_updates::UpdatesManager;
 
 pub struct AppState {
     pub config: Config,
@@ -34,6 +36,8 @@ pub struct AppState {
     pub import_queue: Vec<ImportEntry>,
     pub osc: OscAppManager,
     pub animation_state: bool,
+
+    #[cfg(feature = "check-for-updates")]
     pub updates: UpdatesManager,
 }
 
@@ -53,6 +57,8 @@ impl AppState {
                 osc: OscAppManager::NotLoaded,
                 animation_state: false,
                 long_operations: LongOperations::new(),
+
+                #[cfg(feature = "check-for-updates")]
                 updates: UpdatesManager::Loading,
             };
 
