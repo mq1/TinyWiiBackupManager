@@ -4727,7 +4727,6 @@ version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae6e0acd1e2b471e0f5239582db0434e0244002b9affb304af713ebe00dec316"
 dependencies = [
- "futures-lite",
  "miniz_oxide 0.9.1",
 ]
 
