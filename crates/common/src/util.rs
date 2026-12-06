@@ -33,9 +33,7 @@ pub fn make_game_dir_name(game_id: &str, fallback_title: &str) -> String {
 }
 
 pub fn make_search_term(patterns: &[&str]) -> Box<str> {
-    let len_hint =
-        patterns.iter().map(|p| p.len()).sum::<usize>() + patterns.len().saturating_sub(1);
-
+    let len_hint = (patterns.iter().fold(patterns.len(), |acc, p| acc + p.len())).saturating_sub(1);
     let mut term = String::with_capacity(len_hint);
 
     for (i, p) in patterns.iter().enumerate() {
