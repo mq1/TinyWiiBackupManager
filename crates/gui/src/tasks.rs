@@ -68,10 +68,16 @@ impl AppState {
             let data_dir = self.data_dir;
             let game_ids = games.get_all_game_ids();
             let preferred_language = self.config.contents.preferred_language;
+            let preferred_language_fallback = self.config.contents.preferred_language_fallback;
 
             let (tx, rx) = unbounded();
             std::thread::spawn(move || {
-                for game_id in download_ui_covers(game_ids, data_dir, preferred_language) {
+                for game_id in download_ui_covers(
+                    game_ids,
+                    data_dir,
+                    preferred_language,
+                    preferred_language_fallback,
+                ) {
                     let _ = tx.try_send(game_id);
                 }
             });
