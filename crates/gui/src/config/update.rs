@@ -64,6 +64,14 @@ impl Config {
                 self.contents.preferred_language = language;
                 self.write()
             }
+            ConfigMessage::SetPreferredLanguageFallback(language) => {
+                self.contents.preferred_language_fallback = language;
+                self.write()
+            }
+            ConfigMessage::SetCoverFullHQ(hq) => {
+                self.contents.coverfull_hq = hq;
+                self.write()
+            }
             ConfigMessage::Write => self.write(),
             ConfigMessage::Written(_) => Task::none(), // handled in State::update
             ConfigMessage::NewMountPoint => Task::none(), // handled in State::update

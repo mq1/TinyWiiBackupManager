@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 🏞️ Prefer HQ Full Covers + Localizations (<https://github.com/mq1/TinyWiiBackupManager/issues/741>)
+
 ## [v6.2.0] - 2026-11-11
 
 ### Added

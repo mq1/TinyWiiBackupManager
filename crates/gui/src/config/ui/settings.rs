@@ -10,6 +10,7 @@ use iced::{
     widget::{Column, column, radio, scrollable},
 };
 use lucide_icons::Icon;
+use std::iter::once;
 use strum::IntoEnumIterator;
 use twbm_common::config_contents::{PreferredLanguage, ThemePreference, TxtCodesSource};
 
@@ -116,6 +117,25 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                 PreferredLanguage::iter().map(|l| (l, l.into())),
                 config.contents.preferred_language,
                 ConfigMessage::SetPreferredLanguage
+            ),
+            setting(
+                "Preferred language for PAL covers (fallback)",
+                Icon::ImageDown,
+                PreferredLanguage::iter()
+                    .map(|l| (Some(l), l.into()))
+                    .chain(once((
+                        None,
+                        "None (skip downloading if the primary language is not available)"
+                    ))),
+                config.contents.preferred_language_fallback,
+                ConfigMessage::SetPreferredLanguageFallback
+            ),
+            setting(
+                "CoverFull quality (for game loaders)",
+                Icon::ImageDown,
+                [(false, "LQ (default)"), (true, "HQ")],
+                config.contents.coverfull_hq,
+                ConfigMessage::SetCoverFullHQ
             )
         ]
         .spacing(10)

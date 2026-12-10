@@ -24,6 +24,8 @@ pub struct ConfigContents {
     pub gc_output_format: String,
     pub known_drives: HashSet<PathBuf>,
     pub preferred_language: PreferredLanguage,
+    pub preferred_language_fallback: Option<PreferredLanguage>,
+    pub coverfull_hq: bool,
 }
 
 impl Default for ConfigContents {
@@ -45,6 +47,8 @@ impl Default for ConfigContents {
             show_gc: true,
             known_drives: HashSet::new(),
             preferred_language: system_language(),
+            preferred_language_fallback: Some(PreferredLanguage::English),
+            coverfull_hq: false,
         }
     }
 }

@@ -15,6 +15,7 @@ pub enum CoverType {
     Cover3D,
     Cover2D,
     CoverFull,
+    CoverFullHQ,
     Disc,
 }
 
@@ -24,6 +25,7 @@ impl CoverType {
             CoverType::Cover3D => "cover3D",
             CoverType::Cover2D => "cover",
             CoverType::CoverFull => "coverfull",
+            CoverType::CoverFullHQ => "coverfullHQ",
             CoverType::Disc => "disc",
         }
     }
@@ -132,7 +134,14 @@ pub fn download_all_covers_for_usbloadergx(
     let pairs = [
         (covers_dir.clone(), CoverType::Cover3D),
         (covers_dir.join("2D"), CoverType::Cover2D),
-        (covers_dir.join("full"), CoverType::CoverFull),
+        (
+            covers_dir.join("full"),
+            if config.coverfull_hq {
+                CoverType::CoverFullHQ
+            } else {
+                CoverType::CoverFull
+            },
+        ),
         (covers_dir.join("disc"), CoverType::Disc),
     ];
 
@@ -150,7 +159,14 @@ pub fn download_all_covers_for_wiiflow(
     let covers_dir = mount_point.join("wiiflow");
 
     let pairs = [
-        (covers_dir.join("boxcovers"), CoverType::CoverFull),
+        (
+            covers_dir.join("boxcovers"),
+            if config.coverfull_hq {
+                CoverType::CoverFullHQ
+            } else {
+                CoverType::CoverFull
+            },
+        ),
         (covers_dir.join("covers"), CoverType::Cover2D),
     ];
 

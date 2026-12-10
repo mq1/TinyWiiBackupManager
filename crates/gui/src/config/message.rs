@@ -21,6 +21,8 @@ pub enum ConfigMessage {
     SetWiiOutputFormat(String),
     SetGcOutputFormat(String),
     SetPreferredLanguage(PreferredLanguage),
+    SetPreferredLanguageFallback(Option<PreferredLanguage>),
+    SetCoverFullHQ(bool),
     NewMountPoint,
     Write,
     Written(Result<(), String>),
