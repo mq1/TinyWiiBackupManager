@@ -8,16 +8,20 @@ use std::{
 };
 use walkdir::{DirEntry, WalkDir};
 
+fn skip_hidden(entry: &DirEntry) -> bool {
+    entry
+        .file_name()
+        .as_encoded_bytes()
+        .first()
+        .is_some_and(|&b| b != b'.')
+}
+
 fn should_keep(entry: &DirEntry, exts: &[&str]) -> bool {
-    let Some(filename) = entry.file_name().to_str() else {
-        return false;
-    };
-
-    if filename.starts_with('.') {
-        return false;
-    }
-
     if entry.file_type().is_file() {
+        let Some(filename) = entry.file_name().to_str() else {
+            return false;
+        };
+
         if filename.ends_with(".part1.iso") {
             return false;
         }
@@ -37,6 +41,7 @@ fn should_keep(entry: &DirEntry, exts: &[&str]) -> bool {
 pub fn recursive_file_scan(path: &Path, exts: &[&str]) -> Vec<PathBuf> {
     WalkDir::new(path)
         .into_iter()
+        .filter_entry(skip_hidden)
         .filter_entry(|e| should_keep(e, exts))
         .filter_map(Result::ok)
         .collect_vec()

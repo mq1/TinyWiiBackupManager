@@ -74,7 +74,7 @@ rfd = "0.18"
 strum = { workspace = true }
 strum_macros = { workspace = true }
 fs_extra = { workspace = true }
-walkdir = "2"
+walkdir = "3"
 jiff = { workspace = true }
 
 [target.'cfg(any(target_os = "linux", all(target_os = "macos", target_arch = "aarch64")))'.dependencies]
@@ -108,7 +108,7 @@ wgpu = { version = "27.0", default-features = false, features = [
 [build-dependencies]
 winresource = "0.1"
 minreq = { version = "3", features = ["https-rustls"] }
-sevenz-rust2 = { version = "0.25", default-features = false, features = [
+sevenz-rust2 = { version = "0.27", default-features = false, features = [
   "util",
 ] }
 zip = { version = "9", default-features = false, features = [
