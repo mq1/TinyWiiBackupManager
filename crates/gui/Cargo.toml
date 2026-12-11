@@ -74,7 +74,6 @@ rfd = "0.18"
 strum = { workspace = true }
 strum_macros = { workspace = true }
 fs_extra = { workspace = true }
-walkdir = "3"
 jiff = { workspace = true }
 
 [target.'cfg(any(target_os = "linux", all(target_os = "macos", target_arch = "aarch64")))'.dependencies]

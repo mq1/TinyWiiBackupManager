@@ -184,7 +184,7 @@ pub fn make_pick_games_recursively_dialog_task(
 
             if let Some(path) = res {
                 unblock(move || {
-                    let games = recursive_file_scan(&path, IN_GAME_FILTER_WITH_ZIP.extensions);
+                    let games = recursive_file_scan(path, IN_GAME_FILTER_WITH_ZIP.extensions);
                     keep_valid_games(games, &existing_ids)
                 })
                 .await
