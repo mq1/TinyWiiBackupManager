@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v6.3.0] - 2026-12-13
+
 ### Added
 
 - 🏞️ Prefer HQ Full Covers + Localizations (<https://github.com/mq1/TinyWiiBackupManager/issues/741>)
@@ -621,7 +623,8 @@ Open an issue if you need any of these (explaining why you think feature X is im
 
 - 🖼️ TinyWiiBackupManager icon now shows up again on the windows exe
 
-[Unreleased]: https://github.com/mq1/TinyWiiBackupManager/compare/v6.2.0...HEAD
+[Unreleased]: https://github.com/mq1/TinyWiiBackupManager/compare/v6.3.0...HEAD
+[v6.3.0]: https://github.com/mq1/TinyWiiBackupManager/compare/v6.2.0...v6.3.0
 [v6.2.0]: https://github.com/mq1/TinyWiiBackupManager/compare/v6.1.11...v6.2.0
 [v6.1.11]: https://github.com/mq1/TinyWiiBackupManager/compare/v6.1.10...v6.1.11
 [v6.1.10]: https://github.com/mq1/TinyWiiBackupManager/compare/v6.1.9...v6.1.10

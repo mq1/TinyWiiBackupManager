@@ -18,7 +18,7 @@ members = [
 default-members = ["crates/gui"]
 
 [workspace.package]
-version = "6.2.0"
+version = "6.3.0"
 edition = "2024"
 rust-version = "1.100"
 authors = ["Manuel Quarneti <mq1@ik.me>"]

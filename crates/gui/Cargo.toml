@@ -107,7 +107,7 @@ wgpu = { version = "27.0", default-features = false, features = [
 [build-dependencies]
 winresource = "0.1"
 minreq = { version = "3", features = ["https-rustls"] }
-sevenz-rust2 = { version = "0.27", default-features = false, features = [
+sevenz-rust2 = { version = "0.28", default-features = false, features = [
   "util",
 ] }
 zip = { version = "9", default-features = false, features = [
