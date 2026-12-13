@@ -17,7 +17,13 @@ fn scan_dir_for_discs(path: &Path) -> Result<Vec<(PathBuf, wii_disc_info::Meta)>
         let path = entry.ok()?.path();
         let mut f = File::open(&path).ok()?;
         let meta = wii_disc_info::Meta::read(&mut f).ok()?;
-        Some((path, meta))
+
+        match meta.format() {
+            wii_disc_info::Format::Iso
+            | wii_disc_info::Format::Wbfs
+            | wii_disc_info::Format::Ciso => Some((path, meta)),
+            _ => None,
+        }
     }
 
     let discs = fs::read_dir(path)?.filter_map(try_open_entry).collect();

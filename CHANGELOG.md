@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 🏞️ Prefer HQ Full Covers + Localizations (<https://github.com/mq1/TinyWiiBackupManager/issues/741>)
 
+### Fixed
+
+- 🐛 Normalize paths crashes (unreachable panic) on RVZ/WIA/TGC/GCZ discs (<https://github.com/mq1/TinyWiiBackupManager/issues/742>)
+
 ## [v6.2.0] - 2026-11-11
 
 ### Added
