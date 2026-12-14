@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use anyhow::Result;
-use jiff::Timestamp;
 use serde::Deserialize;
 use size::Size;
 use std::path::Path;
@@ -45,9 +44,7 @@ pub struct OscAppMeta {
     assets: OscAppAssets,
     uncompressed_size: Size,
     description: OscAppDescription,
-
-    #[serde(with = "jiff::fmt::serde::timestamp::second::required")]
-    release_date: Timestamp,
+    release_date: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -132,7 +129,7 @@ impl OscApp {
         &self.meta.slug
     }
 
-    pub fn release_date(&self) -> Timestamp {
+    pub fn release_date(&self) -> i64 {
         self.meta.release_date
     }
 

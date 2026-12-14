@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::app::OscApp;
-use jiff::{SignedDuration, Unit};
 use std::{
     collections::HashMap,
     fs,
@@ -32,15 +31,15 @@ impl OscAppManager {
     pub fn load(data_dir: &Path, force_refresh: bool) -> OscAppManager {
         let cache_path = data_dir.join("osc-cache.json");
 
+        let is_old = fs::metadata(&cache_path)
+            .ok()
+            .and_then(|meta| meta.modified().ok())
+            .and_then(|modified| modified.elapsed().ok())
+            .is_none_or(|d| d > Duration::from_hours(24));
+
+        let should_refresh = force_refresh || is_old;
+
         let res = (move || {
-            let is_old = fs::metadata(&cache_path)
-                .ok()
-                .and_then(|meta| meta.modified().ok())
-                .and_then(|modified| modified.elapsed().ok())
-                .is_none_or(|d| d > Duration::from_hours(24));
-
-            let should_refresh = force_refresh || is_old;
-
             if should_refresh {
                 let new_path = data_dir.join("osc-cache-new.json");
                 if download_file(CONTENTS_URL, &new_path).is_ok() {
@@ -96,11 +95,8 @@ impl OscAppList {
             .filter(|app| app.matches_search(&self.search_term))
     }
 
-    pub fn last_refresh(&self) -> SignedDuration {
-        SignedDuration::system_until(self.refreshed, SystemTime::now())
-            .ok()
-            .and_then(|d| d.round(Unit::Second).ok())
-            .unwrap_or(SignedDuration::MAX)
+    pub fn last_refresh(&self) -> Duration {
+        self.refreshed.elapsed().unwrap_or_default()
     }
 
     pub fn reload_icon(&mut self, slug: &str, data_dir: &Path) {

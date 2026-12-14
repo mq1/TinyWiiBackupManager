@@ -11,6 +11,7 @@ use crate::{
         },
         developers::get_dev_icon,
     },
+    util::time::pretty_date,
 };
 use iced::{
     Alignment, Element, Length,
@@ -25,7 +26,7 @@ pub fn osc_app_info(app: &OscApp) -> Element<'_, Message> {
             row![icon_tag(), text!("Version: {}", app.version())].spacing(5),
             row![
                 icon_calendar(),
-                text!("Release date: {}", app.release_date().strftime("%Y-%m-%d"))
+                text!("Release date: {}", pretty_date(app.release_date()))
             ]
             .spacing(5),
             row![get_dev_icon(app.coder()), text!("Coder: {}", app.coder())].spacing(5),

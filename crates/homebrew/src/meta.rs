@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use anyhow::Result;
-use jiff::civil::Date;
 use serde::{Deserialize, Deserializer};
 use serde_roxmltree::Options;
-use std::{fs, path::Path};
+use std::{borrow::Cow, fs, path::Path};
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct HomebrewAppMeta {
@@ -19,7 +18,7 @@ pub struct HomebrewAppMeta {
     #[serde(default)]
     long_description: Box<str>,
     #[serde(default, deserialize_with = "parse_release_date")]
-    release_date: Date,
+    release_date: Box<str>,
 }
 
 impl HomebrewAppMeta {
@@ -39,8 +38,8 @@ impl HomebrewAppMeta {
         &self.version
     }
 
-    pub fn release_date(&self) -> Date {
-        self.release_date
+    pub fn release_date(&self) -> &str {
+        &self.release_date
     }
 
     pub fn coder(&self) -> &str {
@@ -56,17 +55,21 @@ impl HomebrewAppMeta {
     }
 }
 
-fn parse_release_date<'de, D>(deserializer: D) -> Result<Date, D::Error>
+fn parse_release_date<'de, D>(deserializer: D) -> Result<Box<str>, D::Error>
 where
     D: Deserializer<'de>,
 {
-    let s = String::deserialize(deserializer)?;
+    let s: Cow<'de, str> = Deserialize::deserialize(deserializer)?;
 
-    let date = s
-        .trim()
-        .get(..8)
-        .and_then(|date_raw| date_raw.parse().ok())
-        .unwrap_or_default();
-
-    Ok(date)
+    if s.len() >= 8 {
+        let mut buf = String::with_capacity(10);
+        buf.push_str(&s[0..4]);
+        buf.push('-');
+        buf.push_str(&s[4..6]);
+        buf.push('-');
+        buf.push_str(&s[6..8]);
+        Ok(buf.into())
+    } else {
+        Ok(s.into())
+    }
 }

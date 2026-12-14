@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
-use jiff::{Unit, ZonedDateTime};
-use std::fmt;
+use crate::util::time::pretty_datetime;
+use std::{
+    fmt,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NotificationLevel {
@@ -33,7 +36,7 @@ impl fmt::Display for NotificationLevel {
 pub struct Notification {
     label: Box<str>,
     level: NotificationLevel,
-    created: Option<ZonedDateTime>,
+    created: SystemTime,
 }
 
 impl Notification {
@@ -41,7 +44,7 @@ impl Notification {
         Self {
             label: label.to_string().into_boxed_str(),
             level: NotificationLevel::Info,
-            created: ZonedDateTime::now().round(Unit::Second).ok(),
+            created: SystemTime::now(),
         }
     }
 
@@ -49,7 +52,7 @@ impl Notification {
         Self {
             label: label.to_string().into_boxed_str(),
             level: NotificationLevel::Warning,
-            created: ZonedDateTime::now().round(Unit::Second).ok(),
+            created: SystemTime::now(),
         }
     }
 
@@ -57,7 +60,7 @@ impl Notification {
         Self {
             label: label.to_string().into_boxed_str(),
             level: NotificationLevel::Error,
-            created: ZonedDateTime::now().round(Unit::Second).ok(),
+            created: SystemTime::now(),
         }
     }
 
@@ -65,7 +68,7 @@ impl Notification {
         Self {
             label: label.to_string().into_boxed_str(),
             level: NotificationLevel::Success,
-            created: ZonedDateTime::now().round(Unit::Second).ok(),
+            created: SystemTime::now(),
         }
     }
 
@@ -80,8 +83,8 @@ impl Notification {
 
 impl std::fmt::Display for Notification {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if let Some(created) = &self.created {
-            write!(f, "{created} > ")?;
+        if let Ok(d) = self.created.duration_since(UNIX_EPOCH) {
+            write!(f, "{} > ", pretty_datetime(d.as_secs() as i64))?;
         }
 
         write!(f, "[{}] {}", self.level, self.label)

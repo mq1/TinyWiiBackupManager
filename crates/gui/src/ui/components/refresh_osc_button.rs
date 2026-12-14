@@ -8,6 +8,7 @@ use crate::{
         my_button::{MyButtonKind, my_button},
         my_card::my_card,
     },
+    util::time::pretty_duration,
 };
 use iced::{
     Element,
@@ -25,8 +26,8 @@ pub fn refresh_osc_button(state: &AppState) -> Element<'_, Message> {
 
     let tooltip_text = if let OscAppManager::Loaded(apps) = &state.osc {
         text!(
-            "Refresh OSC contents cache (refreshed {:#} ago)",
-            apps.last_refresh()
+            "Refresh OSC contents cache (refreshed {} ago)",
+            pretty_duration(apps.last_refresh())
         )
     } else {
         text("Refresh OSC contents cache")

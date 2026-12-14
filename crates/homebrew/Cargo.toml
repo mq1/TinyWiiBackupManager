@@ -17,7 +17,6 @@ size = { workspace = true }
 fs_extra = { workspace = true }
 itertools = { workspace = true }
 zip = { workspace = true }
-jiff = { workspace = true }
 
 [lints]
 workspace = true
