@@ -1,9 +1,44 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
-use std::{env, fs, path::PathBuf};
+use std::{
+    env,
+    ffi::OsString,
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 use winresource::WindowsResource;
-use zip::ZipArchive;
+
+fn download_file(uri: &str, dest: &Path) {
+    let curl = if cfg!(unix) { "curl" } else { "curl.exe" };
+
+    let status = Command::new(curl)
+        .arg("-fsSLo")
+        .arg(dest)
+        .arg(uri)
+        .status()
+        .unwrap();
+
+    assert!(status.success());
+}
+
+fn extract_archive(archive_path: &Path, dest_dir: &Path) {
+    fs::create_dir_all(&dest_dir).unwrap();
+
+    let mut out_arg = OsString::from("-o\"");
+    out_arg.push(&dest_dir);
+    out_arg.push("\"");
+
+    let status = Command::new("7z")
+        .arg("x")
+        .arg(archive_path)
+        .arg(out_arg)
+        .status()
+        .unwrap();
+
+    assert!(status.success());
+}
 
 fn main() {
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").unwrap());
@@ -18,17 +53,15 @@ fn main() {
         let vc_ltl5_dir = out_dir.join("VC-LTL-Binary");
 
         if !vc_ltl5_dir.exists() {
-            let resp = minreq::get(
-                "https://github.com/Chuyu-Team/VC-LTL5/releases/download/v5.3.1/VC-LTL-Binary.7z",
-            )
-            .with_timeout(60)
-            .send()
-            .unwrap();
-            assert_eq!(resp.status_code, 200);
+            let archive_path = out_dir.join("VC-LTL-Binary.7z");
 
-            fs::create_dir_all(&vc_ltl5_dir).unwrap();
-            let mut cursor = std::io::Cursor::new(resp.as_bytes());
-            sevenz_rust2::decompress(&mut cursor, &vc_ltl5_dir).unwrap();
+            download_file(
+                "https://github.com/Chuyu-Team/VC-LTL5/releases/download/v5.3.1/VC-LTL-Binary.7z",
+                &archive_path,
+            );
+
+            extract_archive(&archive_path, &vc_ltl5_dir);
+            fs::remove_file(&archive_path).unwrap();
         }
 
         let (win_ver, arch) = match target_arch.as_str() {
@@ -57,18 +90,15 @@ fn main() {
         let yy_thunks_dir = out_dir.join("YY-Thunks-Lib");
 
         if !yy_thunks_dir.exists() {
-            let resp = minreq::get("https://github.com/Chuyu-Team/YY-Thunks/releases/download/v1.2.4-Beta.1/YY-Thunks-Lib.zip")
-                .with_timeout(60)
-                .send()
-                .unwrap();
-            assert_eq!(resp.status_code, 200);
+            let archive_path = out_dir.join("YY-Thunks-Lib.zip");
 
-            fs::create_dir_all(&yy_thunks_dir).unwrap();
-            let mut cursor = std::io::Cursor::new(resp.as_bytes());
-            ZipArchive::new(&mut cursor)
-                .unwrap()
-                .extract(&yy_thunks_dir)
-                .unwrap();
+            download_file(
+                "https://github.com/Chuyu-Team/YY-Thunks/releases/download/v1.2.4-Beta.1/YY-Thunks-Lib.zip",
+                &archive_path,
+            );
+
+            extract_archive(&archive_path, &yy_thunks_dir);
+            fs::remove_file(&archive_path).unwrap();
         }
 
         let arch = match target_arch.as_str() {

@@ -1,6 +1,6 @@
 # 🛠️ Building TinyWiiBackupManager
 
-## 🦀 Standard build
+## 🦀 Standard build (recommended)
 
 **Prerequisites**
 - [Rust](https://rust-lang.org/)
@@ -25,6 +25,7 @@ Linux builds can be built on manylinux2014 or newer.
 - [just](https://just.systems/)
 - [Rust 1.99](https://rust-lang.org/) with the `rust-src` component
 - [LLVM 23](https://llvm.org/)
+- [7z](https://www.7-zip.org/) (for build-windows-*)
 - [appimagetool](https://github.com/AppImage/appimagetool) (for package-linux-*)
 - [node-appdmg](https://github.com/LinusU/node-appdmg) (for package-macos-universal)
 
