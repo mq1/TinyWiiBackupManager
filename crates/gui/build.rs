@@ -26,9 +26,11 @@ fn download_file(uri: &str, dest: &Path) {
 fn extract_archive(archive_path: &Path, dest_dir: &Path) {
     fs::create_dir_all(&dest_dir).unwrap();
 
-    let mut out_arg = OsString::from("-o\"");
-    out_arg.push(&dest_dir);
-    out_arg.push("\"");
+    let out_arg = {
+        let mut arg = OsString::from("-o");
+        arg.push(&dest_dir);
+        arg
+    };
 
     let status = Command::new("7z")
         .arg("x")
