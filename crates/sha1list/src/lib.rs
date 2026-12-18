@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
-const BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/sha1_list.bin"));
-
 const CHUNKED: &[[u8; 20]] = {
-    let (chunks, remainder) = BYTES.as_chunks();
+    let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/sha1_list.bin"));
+    let (chunks, remainder) = bytes.as_chunks();
     assert!(remainder.is_empty());
     chunks
 };
