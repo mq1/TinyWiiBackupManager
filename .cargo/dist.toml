@@ -69,7 +69,18 @@ rustflags = ["-C", "linker-plugin-lto", "-C", "link-arg=-fuse-ld=lld"]
 
 [target.x86_64-win7-windows-msvc]
 linker = "lld-link"
-rustflags = ["-C", "target-feature=+crt-static", "-C", "linker-plugin-lto"]
+rustflags = [
+  "-C",
+  "target-feature=+crt-static",
+  "-C",
+  "linker-plugin-lto",
+  "-C",
+  "link-arg=/FORCE:MULTIPLE",
+  "-l",
+  "ole32",
+  "-C",
+  "link-arg=/SUBSYSTEM:WINDOWS,6.1",
+]
 
 [target.aarch64-pc-windows-msvc]
 linker = "lld-link"
@@ -77,7 +88,16 @@ rustflags = ["-C", "target-feature=+crt-static", "-C", "linker-plugin-lto"]
 
 [target.i686-win7-windows-msvc]
 linker = "lld-link"
-rustflags = ["-C", "target-feature=+crt-static"]
+rustflags = [
+  "-C",
+  "target-feature=+crt-static",
+  "-C",
+  "link-arg=/FORCE:MULTIPLE",
+  "-l",
+  "ole32",
+  "-C",
+  "link-arg=/SUBSYSTEM:WINDOWS,6.1",
+]
 
 [target.x86_64-apple-darwin]
 linker = "./macos-linker.sh"

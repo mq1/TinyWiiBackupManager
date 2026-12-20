@@ -26,11 +26,8 @@ fn download_file(uri: &str, dest: &Path) {
 fn extract_archive(archive_path: &Path, dest_dir: &Path) {
     fs::create_dir_all(&dest_dir).unwrap();
 
-    let out_arg = {
-        let mut arg = OsString::from("-o");
-        arg.push(&dest_dir);
-        arg
-    };
+    let mut out_arg = OsString::from("-o");
+    out_arg.push(&dest_dir);
 
     let status = Command::new("7z")
         .arg("x")
@@ -89,13 +86,13 @@ fn main() {
         && target_env == "msvc"
         && (target_arch == "x86_64" || target_arch == "x86")
     {
-        let yy_thunks_dir = out_dir.join("YY-Thunks-Lib");
+        let yy_thunks_dir = out_dir.join("YY-Thunks-Objs");
 
         if !yy_thunks_dir.exists() {
-            let archive_path = out_dir.join("YY-Thunks-Lib.zip");
+            let archive_path = out_dir.join("YY-Thunks-Objs.zip");
 
             download_file(
-                "https://github.com/Chuyu-Team/YY-Thunks/releases/download/v1.2.4-Beta.1/YY-Thunks-Lib.zip",
+                "https://github.com/Chuyu-Team/YY-Thunks/releases/download/v1.2.4-Beta.2/YY-Thunks-Objs.zip",
                 &archive_path,
             );
 
@@ -109,15 +106,13 @@ fn main() {
             _ => unreachable!(),
         };
 
-        let lib_path = yy_thunks_dir.join("Lib").join("6.1.7600.0").join(arch);
-        assert!(lib_path.exists());
+        let obj_path = yy_thunks_dir
+            .join("objs")
+            .join(arch)
+            .join("YY_Thunks_for_Win7.obj");
+        assert!(obj_path.exists());
 
-        println!("cargo:rustc-link-arg=/LIBPATH:{}", lib_path.display());
-        println!("cargo:rustc-link-search=native={}", lib_path.display());
-        println!("cargo:rustc-link-arg=/DELAYLOAD:api-ms-win-core-winrt-string-l1-1-0.dll");
-        println!("cargo:rustc-link-lib=delayimp");
-        println!("cargo:rustc-link-lib=ole32");
-        println!("cargo:rustc-link-arg=/SUBSYSTEM:WINDOWS,6.1");
+        println!("cargo:rustc-link-arg={}", obj_path.display());
     }
 
     // Generate Windows resources
