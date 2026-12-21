@@ -102,15 +102,11 @@ impl AppState {
     }
 
     pub fn reload_osc_icon(&mut self, slug: &str) {
-        if let OscAppManager::Loaded(apps) = &mut self.osc {
-            apps.reload_icon(slug, self.data_dir);
-        }
+        self.osc.reload_icon(slug, self.data_dir);
     }
 
     pub fn reload_all_osc_icons(&mut self) {
-        if let OscAppManager::Loaded(apps) = &mut self.osc {
-            apps.reload_all_icons(self.data_dir);
-        }
+        self.osc.reload_all_icons(self.data_dir);
     }
 
     pub fn search_games(&mut self, search_term: &str) {

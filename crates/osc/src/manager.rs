@@ -14,7 +14,8 @@ const CONTENTS_URL: &str = "https://hbb1.oscwii.org/api/v4/contents";
 
 #[derive(Clone, Debug)]
 pub struct OscAppList {
-    apps: HashMap<Box<str>, OscApp>,
+    apps: Vec<OscApp>,
+    slug_map: HashMap<Box<str>, usize>,
     refreshed: SystemTime,
     search_term: String,
 }
@@ -52,13 +53,15 @@ impl OscAppManager {
             let contents = fs::read_to_string(&cache_path)?;
             let apps = serde_json::from_str::<Vec<OscApp>>(&contents)?;
 
-            let apps = apps
-                .into_iter()
-                .map(|app| (app.slug().into(), app))
+            let slug_map = apps
+                .iter()
+                .enumerate()
+                .map(|(i, app)| (app.slug().into(), i))
                 .collect();
 
             let list = OscAppList {
                 apps,
+                slug_map,
                 refreshed,
                 search_term: String::default(),
             };
@@ -74,8 +77,29 @@ impl OscAppManager {
 
     pub fn get_by_slug(&self, slug: &str) -> Option<&OscApp> {
         match self {
-            Self::Loaded(osc) => osc.apps.get(slug),
+            Self::Loaded(osc) => osc.slug_map.get(slug).map(|&i| &osc.apps[i]),
             _ => None,
+        }
+    }
+
+    fn get_by_slug_mut(&mut self, slug: &str) -> Option<&mut OscApp> {
+        match self {
+            Self::Loaded(osc) => osc.slug_map.get(slug).map(|&i| &mut osc.apps[i]),
+            _ => None,
+        }
+    }
+
+    pub fn reload_icon(&mut self, slug: &str, data_dir: &Path) {
+        if let Some(app) = self.get_by_slug_mut(slug) {
+            app.set_icon(data_dir);
+        }
+    }
+
+    pub fn reload_all_icons(&mut self, data_dir: &Path) {
+        if let Self::Loaded(osc) = self {
+            for app in &mut osc.apps {
+                app.set_icon(data_dir);
+            }
         }
     }
 }
@@ -91,23 +115,11 @@ impl OscAppList {
 
     pub fn iter(&self) -> impl Iterator<Item = &OscApp> {
         self.apps
-            .values()
+            .iter()
             .filter(|app| app.matches_search(&self.search_term))
     }
 
     pub fn last_refresh(&self) -> Duration {
         self.refreshed.elapsed().unwrap_or_default()
-    }
-
-    pub fn reload_icon(&mut self, slug: &str, data_dir: &Path) {
-        if let Some(app) = self.apps.get_mut(slug) {
-            app.set_icon(data_dir);
-        }
-    }
-
-    pub fn reload_all_icons(&mut self, data_dir: &Path) {
-        for app in self.apps.values_mut() {
-            app.set_icon(data_dir);
-        }
     }
 }

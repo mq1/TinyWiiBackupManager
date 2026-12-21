@@ -11,12 +11,31 @@ use iced::{
 };
 use iced_palace::widget::ellipsized_text;
 use lucide_icons::{Icon, iced::icon_tag};
+use twbm_homebrew::app::HomebrewApp;
 use twbm_osc::app::OscApp;
 
-pub fn osc_app_card(app: &OscApp) -> Element<'_, Message> {
+pub fn osc_app_card<'a>(
+    app: &'a OscApp,
+    homebrew_app: Option<&'a HomebrewApp>,
+) -> Element<'a, Message> {
     let icon: Element<'_, Message> = match app.icon() {
         Some(icon) => image(icon).height(96).into(),
         None => space().height(96).into(),
+    };
+
+    let install_btn = match homebrew_app {
+        Some(homebrew_app) if homebrew_app.meta().version() == app.version() => tooltip(
+            my_button::<'_, Message>().icon(Icon::CloudDownload),
+            my_card("Latest version is already installed"),
+            tooltip::Position::Bottom,
+        ),
+        _ => tooltip(
+            my_button()
+                .icon(Icon::CloudDownload)
+                .on_press_with(|| Message::InstallOscApp(app.clone())),
+            my_card("Install"),
+            tooltip::Position::Bottom,
+        ),
     };
 
     my_card(
@@ -38,13 +57,7 @@ pub fn osc_app_card(app: &OscApp) -> Element<'_, Message> {
                     .icon(Icon::Info)
                     .expand_width()
                     .on_press_with(|| Message::OpenOscAppInfo(app.clone())),
-                tooltip(
-                    my_button()
-                        .icon(Icon::CloudDownload)
-                        .on_press_with(|| Message::InstallOscApp(app.clone())),
-                    my_card("Install"),
-                    tooltip::Position::Bottom
-                ),
+                install_btn,
                 tooltip(
                     my_button()
                         .icon(Icon::MonitorUp)

@@ -26,30 +26,25 @@ pub fn homebrew_app_card<'a>(
         None => space().height(96).into(),
     };
 
-    let (version_icon, newer_osc_app): (Element<'_, Message>, _) = if let Some(osc_app) = osc_app {
-        if osc_app.version() == app.meta().version() {
-            (
-                tooltip(
-                    icon_check(),
-                    my_card("Up to date"),
-                    tooltip::Position::Bottom,
-                )
-                .into(),
-                Some(osc_app),
+    let (version_icon, newer_osc_app) = match osc_app {
+        Some(osc_app) if osc_app.version() == app.meta().version() => (
+            Element::from(tooltip(
+                icon_check(),
+                my_card("Up to date"),
+                tooltip::Position::Bottom,
+            )),
+            Some(osc_app),
+        ),
+        Some(osc_app) => (
+            tooltip(
+                icon_message_circle_warning(),
+                my_card(text!("Update available ({})", osc_app.version())),
+                tooltip::Position::Bottom,
             )
-        } else {
-            (
-                tooltip(
-                    icon_message_circle_warning(),
-                    my_card(text!("Update available ({})", osc_app.version())),
-                    tooltip::Position::Bottom,
-                )
-                .into(),
-                None,
-            )
-        }
-    } else {
-        (icon_tag().into(), None)
+            .into(),
+            None,
+        ),
+        None => (icon_tag().into(), None),
     };
 
     let update_button = newer_osc_app.map(|osc_app| {

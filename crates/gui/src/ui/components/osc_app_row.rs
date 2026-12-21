@@ -7,19 +7,33 @@ use iced::{
     widget::{row, rule, space, text},
 };
 use lucide_icons::Icon;
+use twbm_homebrew::app::HomebrewApp;
 use twbm_osc::app::OscApp;
 
-pub fn osc_app_row(app: &OscApp) -> Element<'_, Message> {
+pub fn osc_app_row<'a>(
+    app: &'a OscApp,
+    homebrew_app: Option<&'a HomebrewApp>,
+) -> Element<'a, Message> {
+    let install_btn = match homebrew_app {
+        Some(homebrew_app) if homebrew_app.meta().version() == app.version() => row_button(
+            Icon::CloudDownload,
+            "Latest version is already installed",
+            None::<fn() -> Message>,
+        ),
+
+        _ => row_button(
+            Icon::CloudDownload,
+            "Install",
+            Some(|| Message::InstallOscApp(app.clone())),
+        ),
+    };
+
     row![
         text!("{} ({})", app.name(), app.version()),
         space::horizontal(),
         text!("{}", app.size()),
         rule::vertical(1),
-        row_button(
-            Icon::CloudDownload,
-            "Install",
-            Some(|| Message::InstallOscApp(app.clone()))
-        ),
+        install_btn,
         row_button(
             Icon::Info,
             "App info",

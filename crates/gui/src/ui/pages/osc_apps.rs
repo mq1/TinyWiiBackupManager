@@ -28,7 +28,7 @@ pub fn osc_apps(state: &AppState) -> Element<'_, Message> {
             let content: Element<'_, Message> = match state.config.contents.view_as {
                 ViewAs::Grid => apps
                     .iter()
-                    .map(osc_app_card)
+                    .map(|app| osc_app_card(app, state.homebrew.get_by_dirname(app.slug())))
                     .collect::<Row<'_, _>>()
                     .spacing(10)
                     .wrap()
@@ -36,7 +36,7 @@ pub fn osc_apps(state: &AppState) -> Element<'_, Message> {
 
                 ViewAs::Table => my_card(
                     apps.iter()
-                        .map(osc_app_row)
+                        .map(|app| osc_app_row(app, state.homebrew.get_by_dirname(app.slug())))
                         .intersperse_with(|| rule::horizontal(1).into())
                         .collect::<Column<'_, _>>(),
                 )

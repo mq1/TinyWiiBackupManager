@@ -3,7 +3,7 @@
 
 use crate::app::HomebrewApp;
 use itertools::Either;
-use std::{fs, io, path::Path};
+use std::{collections::HashMap, fs, io, path::Path};
 use twbm_common::config_contents::SortBy;
 
 #[derive(Debug, Clone, Default)]
@@ -16,6 +16,7 @@ pub struct HomebrewAppList {
     apps: Vec<HomebrewApp>,
     order_by_name: Box<[usize]>,
     order_by_size: Box<[usize]>,
+    dirname_map: HashMap<Box<str>, usize>,
     filter: HomebrewAppFilter,
 }
 
@@ -42,12 +43,26 @@ impl HomebrewAppManager {
         order_by_name.sort_by_key(|&i| apps[i].meta().name());
         order_by_size.sort_by_key(|&i| apps[i].size());
 
+        let dirname_map = apps
+            .iter()
+            .enumerate()
+            .map(|(i, app)| (app.dirname().into(), i))
+            .collect();
+
         Self::Loaded(HomebrewAppList {
             apps,
             order_by_name,
             order_by_size,
+            dirname_map,
             filter: HomebrewAppFilter::default(),
         })
+    }
+
+    pub fn get_by_dirname(&self, slug: &str) -> Option<&HomebrewApp> {
+        match self {
+            Self::Loaded(apps) => apps.dirname_map.get(slug).map(|&i| &apps.apps[i]),
+            _ => None,
+        }
     }
 }
 
