@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - dev
+      - signpath
     tags:
       - "v*.*.*"
     paths:
