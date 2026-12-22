@@ -10,7 +10,6 @@ pub mod loading;
 pub mod no_drive;
 pub mod osc_apps;
 pub mod toolbox;
-pub mod warning;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
