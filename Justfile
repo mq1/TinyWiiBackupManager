@@ -61,18 +61,22 @@ build-windows-arm64: (_build-windows "aarch64-pc-windows-msvc" "arm64")
 [windows]
 build-windows-x86: (_build-windows "i686-win7-windows-msvc" "x86")
 
-# just a copy
 [windows]
-_package-windows arch:
+_package-windows arch upx:
     New-Item -ItemType Directory -Force -Path dist | Out-Null
     Copy-Item -Path "out\TinyWiiBackupManager-windows-{{arch}}.exe" -Destination "dist\TinyWiiBackupManager-{{version_name}}-windows-{{arch}}.exe"
+    {{ if upx == "true" { f'upx --best "dist\TinyWiiBackupManager-{{version_name}}-windows-{{arch}}.exe"' } else { "" } }}
 
 [windows]
-package-windows-x64: (_package-windows "x64")
+_package-windows_noupx arch:
+    New-Item -ItemType Directory -Force -Path dist | Out-Null
+
 [windows]
-package-windows-arm64: (_package-windows "arm64")
+package-windows-x64 upx: (_package-windows "x64" upx)
 [windows]
-package-windows-x86: (_package-windows "x86")
+package-windows-arm64 upx: (_package-windows "arm64" upx)
+[windows]
+package-windows-x86 upx: (_package-windows "x86" upx)
 
 # macOS
 # -----
