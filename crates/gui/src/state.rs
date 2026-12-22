@@ -22,7 +22,7 @@ use twbm_core::{
 use wii_disc_info::game_id::GameID;
 
 #[cfg(feature = "check-for-updates")]
-use twbm_updates::UpdatesManager;
+use twbm_core::updates::UpdatesManager;
 
 pub struct AppState {
     pub config: Config,

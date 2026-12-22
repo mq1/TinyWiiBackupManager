@@ -16,7 +16,7 @@ use iced::{
 use lucide_icons::Icon;
 
 #[cfg(feature = "check-for-updates")]
-use twbm_updates::UpdatesManager;
+use twbm_core::updates::UpdatesManager;
 
 pub fn sidebar(state: &AppState) -> Element<'_, Message> {
     #[cfg(feature = "check-for-updates")]

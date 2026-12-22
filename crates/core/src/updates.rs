@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
+use crate::util::http::{get_string, timeout::GENERIC_API};
 use semver::Version;
-use twbm_http::{get_string, timeout::GENERIC_API};
 
 const fn parse_u64(s: &str) -> u64 {
     match u64::from_str_radix(s, 10) {

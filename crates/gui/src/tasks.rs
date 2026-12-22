@@ -32,7 +32,7 @@ use twbm_core::{
 use twbm_core::{drive_info::DriveInfoState, homebrew::manager::HomebrewAppManager};
 
 #[cfg(feature = "check-for-updates")]
-use twbm_updates::UpdatesManager;
+use twbm_core::updates::UpdatesManager;
 
 impl AppState {
     pub fn init_task(&self) -> Task<Message> {
