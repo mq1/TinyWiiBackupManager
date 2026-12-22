@@ -1,10 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::{
-    config::{Config, message::ConfigMessage},
-    ui::components::my_group::my_group,
-};
+use crate::{config::message::ConfigMessage, ui::components::my_group::my_group};
 use iced::{
     Element, Length, padding,
     widget::{Column, column, radio, scrollable},
@@ -12,7 +9,10 @@ use iced::{
 use lucide_icons::Icon;
 use std::iter::once;
 use strum::IntoEnumIterator;
-use twbm_common::config_contents::{PreferredLanguage, ThemePreference, TxtCodesSource};
+use twbm_core::config::{
+    Config,
+    contents::{PreferredLanguage, ThemePreference, TxtCodesSource},
+};
 
 fn setting<T: Eq + Copy>(
     label: &'static str,
@@ -37,7 +37,7 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                 "Wii output format",
                 Icon::Disc3,
                 [("wbfs", "WBFS (Recommended)"), ("iso", "ISO (very large)")],
-                &config.contents.wii_output_format,
+                config.wii_output_format(),
                 |s| ConfigMessage::SetWiiOutputFormat(s.into())
             ),
             setting(
@@ -50,7 +50,7 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                         "CISO (much smaller, slightly slower, less metadata in game loaders)"
                     ),
                 ],
-                &config.contents.gc_output_format,
+                config.gc_output_format(),
                 |s| ConfigMessage::SetGcOutputFormat(s.into())
             ),
             setting(
@@ -60,7 +60,7 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                     (false, "Only when needed (recommended)"),
                     (true, "Always 4GB-32KB"),
                 ],
-                config.contents.always_split,
+                config.always_split(),
                 ConfigMessage::SetAlwaysSplit
             ),
             setting(
@@ -73,21 +73,21 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                         "Yes (saves some space; update partition is zeroed, but still there)"
                     ),
                 ],
-                config.contents.scrub_update_partition,
+                config.scrub_update_partition(),
                 ConfigMessage::SetScrubUpdatePartition
             ),
             setting(
                 "Delete sources when adding games",
                 Icon::Trash,
                 [(false, "No (recommended)"), (true, "Yes")],
-                config.contents.remove_sources_games,
+                config.remove_sources_games(),
                 ConfigMessage::SetRemoveSourcesGames
             ),
             setting(
                 "Delete sources when adding apps",
                 Icon::Trash,
                 [(false, "No (recommended)"), (true, "Yes")],
-                config.contents.remove_sources_apps,
+                config.remove_sources_apps(),
                 ConfigMessage::SetRemoveSourcesApps
             ),
             setting(
@@ -101,21 +101,21 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                     (TxtCodesSource::GameHacking, "gamehacking.org (up to date)"),
                     (TxtCodesSource::Rc24, "codes.rc24.xyz"),
                 ],
-                config.contents.txt_codes_source,
+                config.txt_codes_source(),
                 ConfigMessage::SetTxtCodesSource
             ),
             setting(
                 "Theme",
                 Icon::SunMoon,
                 ThemePreference::iter().map(|l| (l, l.into())),
-                config.contents.theme_preference,
+                config.theme_preference(),
                 ConfigMessage::SetThemePreference
             ),
             setting(
                 "Preferred language for PAL covers",
                 Icon::ImageDown,
                 PreferredLanguage::iter().map(|l| (l, l.into())),
-                config.contents.preferred_language,
+                config.preferred_language(),
                 ConfigMessage::SetPreferredLanguage
             ),
             setting(
@@ -127,14 +127,14 @@ pub fn settings(config: &Config) -> Element<'_, ConfigMessage> {
                         None,
                         "None (skip downloading if the primary language is not available)"
                     ))),
-                config.contents.preferred_language_fallback,
+                config.preferred_language_fallback(),
                 ConfigMessage::SetPreferredLanguageFallback
             ),
             setting(
                 "CoverFull quality (for game loaders)",
                 Icon::ImageDown,
                 [(false, "LQ (default)"), (true, "HQ")],
-                config.contents.coverfull_hq,
+                config.coverfull_hq(),
                 ConfigMessage::SetCoverFullHQ
             )
         ]

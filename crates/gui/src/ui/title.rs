@@ -3,16 +3,16 @@
 
 use crate::{state::AppState, ui::pages::Page};
 use std::fmt::Write;
-use twbm_driveinfo::DriveInfoState;
-use twbm_games::manager::GameManager;
-use twbm_homebrew::manager::HomebrewAppManager;
+use twbm_core::{
+    drive_info::DriveInfoState, games::manager::GameManager, homebrew::manager::HomebrewAppManager,
+};
 
 pub fn title(state: &AppState) -> String {
     let mut s = String::with_capacity(128);
 
     s.push_str(concat!(env!("CARGO_PKG_NAME"), "  ›  "));
 
-    let Some(mount_point) = state.config.contents.mount_point.as_deref() else {
+    let Some(mount_point) = state.config.mount_point() else {
         s.push_str("No drive selected");
         return s;
     };

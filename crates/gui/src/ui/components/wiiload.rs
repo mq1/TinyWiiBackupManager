@@ -4,7 +4,6 @@
 use crate::{
     config::ui::wii_ip::wii_ip,
     message::Message,
-    state::AppState,
     ui::components::{my_button::my_button, my_group::my_group},
 };
 use iced::{
@@ -12,8 +11,9 @@ use iced::{
     widget::{column, row, space},
 };
 use lucide_icons::Icon;
+use twbm_core::config::Config;
 
-pub fn wiiload(state: &AppState) -> Element<'_, Message> {
+pub fn wiiload(config: &Config) -> Element<'_, Message> {
     my_group(
         "Wiiload",
         column![
@@ -24,7 +24,7 @@ pub fn wiiload(state: &AppState) -> Element<'_, Message> {
                     .label("Choose a zip/dol/elf")
                     .on_press(Message::PickFileToSendViaWiiload),
                 space::horizontal(),
-                wii_ip(&state.config).map(Message::Config),
+                wii_ip(config).map(Message::Config),
             ]
         ]
         .spacing(10)

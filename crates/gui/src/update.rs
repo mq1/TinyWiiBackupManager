@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::{
-    config::message::ConfigMessage,
+    config::{message::ConfigMessage, update::update_config},
     long_operation::{Status, message::LongOperationsMessage},
     message::Message,
     notifications::notification::Notification,
@@ -11,8 +11,10 @@ use crate::{
 };
 use iced::Task;
 use smol::{channel::bounded, unblock};
-use twbm_games::{convert::convert_game, import_entry::ImportEntry, scrub::scrub_game};
-use twbm_osc::manager::OscAppManager;
+use twbm_core::{
+    games::{convert::convert_game, import_entry::ImportEntry, scrub::scrub_game},
+    osc::manager::OscAppManager,
+};
 
 const NEW_DRIVE_TEXT: &str = "New drive detected (or a breaking TWBM update has been installed)\nA path normalization run is recommended\nYou can find it in the Toolbox page";
 
@@ -30,7 +32,7 @@ impl AppState {
                     _ => {}
                 }
 
-                self.config.update(message).map(Message::Config)
+                update_config(&mut self.config, message).map(Message::Config)
             }
             Message::LongOperations(message) => {
                 match &message {
@@ -70,8 +72,7 @@ impl AppState {
                 dialogs::init_file_dialog_task().then(dialogs::make_pick_mount_point_dialog_task)
             }
             Message::MountPointPicked(path) => Task::batch([
-                self.config
-                    .update(ConfigMessage::SetMountPoint(path))
+                update_config(&mut self.config, ConfigMessage::SetMountPoint(path))
                     .map(Message::Config),
                 self.refresh_games_and_apps_task(),
             ]),
@@ -216,9 +217,7 @@ impl AppState {
             Message::PickFileToSendViaWiiload => dialogs::init_file_dialog_task()
                 .then(dialogs::make_pick_file_to_wiiload_dialog_task),
             Message::SendViaWiiload(path) => Task::batch([
-                self.config
-                    .update(ConfigMessage::Write)
-                    .map(Message::Config),
+                update_config(&mut self.config, ConfigMessage::Write).map(Message::Config),
                 self.send_via_wiiload_task(path),
             ]),
             Message::RefreshOscContents => self.load_osc_state_task(),
@@ -285,7 +284,7 @@ impl AppState {
             }
             Message::Scrub(game) => {
                 self.current_modal = None;
-                let config = self.config.contents.clone();
+                let config = self.config.clone();
                 let has_4gib_filesize_limit = self.drive.has_4gib_filesize_limit();
 
                 let (tx, rx) = bounded(1);

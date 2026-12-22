@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::{
-    config::{Config, message::ConfigMessage},
+    config::{message::ConfigMessage, update::update_config},
     long_operation::{Status, message::LongOperationsMessage},
     message::Message,
     notifications::notification::Notification,
@@ -18,24 +18,28 @@ use smol::{
     unblock,
 };
 use std::path::{Path, PathBuf};
-use twbm_driveinfo::DriveInfoState;
-use twbm_games::{
-    calc_sha1::calc_sha1, export::export_game, game::Game,
-    has_update_partition::has_update_partition, import::import_game, manager::GameManager,
-};
-use twbm_homebrew::manager::HomebrewAppManager;
-use twbm_osc::{app::OscApp, manager::OscAppManager};
-use twbm_toolbox::{
+use twbm_core::osc::{app::OscApp, manager::OscAppManager};
+use twbm_core::toolbox::{
     ToolContext, ToolboxItem, covers::download_ui_covers, txtcodes::download_cheats,
 };
+use twbm_core::{
+    config::Config,
+    games::{
+        calc_sha1::calc_sha1, export::export_game, game::Game,
+        has_update_partition::has_update_partition, import::import_game, manager::GameManager,
+    },
+};
+use twbm_core::{drive_info::DriveInfoState, homebrew::manager::HomebrewAppManager};
 
 #[cfg(feature = "check-for-updates")]
 use twbm_updates::UpdatesManager;
 
 impl AppState {
     pub fn init_task(&self) -> Task<Message> {
+        let data_dir = self.data_dir;
+
         Task::batch([
-            Task::perform(Config::load(self.data_dir), Message::GotConfig),
+            Task::perform(unblock(move || Config::load(data_dir)), Message::GotConfig),
             Task::perform(
                 unblock(|| OscAppManager::load(self.data_dir, false)),
                 Message::GotOsc,
@@ -49,7 +53,7 @@ impl AppState {
     }
 
     pub fn get_games_task(&mut self) -> Task<Message> {
-        let Some(mount_point) = self.config.contents.mount_point.as_deref() else {
+        let Some(mount_point) = self.config.mount_point() else {
             return Task::none();
         };
 
@@ -67,8 +71,8 @@ impl AppState {
         if let GameManager::Loaded(games) = &self.game_manager {
             let data_dir = self.data_dir;
             let game_ids = games.get_all_game_ids();
-            let preferred_language = self.config.contents.preferred_language;
-            let preferred_language_fallback = self.config.contents.preferred_language_fallback;
+            let preferred_language = self.config.preferred_language();
+            let preferred_language_fallback = self.config.preferred_language_fallback();
 
             let (tx, rx) = unbounded();
             std::thread::spawn(move || {
@@ -98,7 +102,7 @@ impl AppState {
     }
 
     pub fn get_homebrew_apps_task(&mut self) -> Task<Message> {
-        let Some(mount_point) = self.config.contents.mount_point.as_deref() else {
+        let Some(mount_point) = self.config.mount_point() else {
             return Task::none();
         };
 
@@ -112,7 +116,7 @@ impl AppState {
     }
 
     pub fn get_drive_info_task(&mut self) -> Task<Message> {
-        let Some(mount_point) = self.config.contents.mount_point.as_deref() else {
+        let Some(mount_point) = self.config.mount_point() else {
             return Task::none();
         };
 
@@ -153,15 +157,15 @@ impl AppState {
     }
 
     pub fn import_homebrew_apps_task(&self, paths: Vec<PathBuf>) -> Task<Message> {
-        let Some(mount_point) = self.config.contents.mount_point.as_deref() else {
+        let Some(mount_point) = self.config.mount_point() else {
             return Task::none();
         };
 
         let mount_point = <Box<Path>>::from(mount_point);
-        let remove_sources = self.config.contents.remove_sources_apps;
+        let remove_sources = self.config.remove_sources_apps();
 
         Task::perform(
-            unblock(move || twbm_homebrew::import(&mount_point, &paths, remove_sources)),
+            unblock(move || twbm_core::homebrew::import(&mount_point, &paths, remove_sources)),
             |res| match res {
                 Ok(n) => Message::HomebrewAppsImported(n),
                 Err(e) => Message::Notify(e.into()),
@@ -175,7 +179,7 @@ impl AppState {
                 Status::Progress(format!("⤓  Importing {}", entry.meta().game_title()));
 
             let (tx, rx) = bounded(1);
-            let config = self.config.contents.clone();
+            let config = self.config.clone();
             let has_4gib_filesize_limit = self.drive.has_4gib_filesize_limit();
 
             let _ = std::thread::spawn(move || {
@@ -205,7 +209,7 @@ impl AppState {
         };
 
         let ctx = ToolContext {
-            config: self.config.contents.clone(),
+            config: self.config.clone(),
             game_ids,
         };
 
@@ -220,10 +224,10 @@ impl AppState {
     }
 
     pub fn send_via_wiiload_task(&self, path: PathBuf) -> Task<Message> {
-        let wii_ip = <Box<str>>::from(self.config.contents.wii_ip.as_str());
+        let wii_ip = <Box<str>>::from(self.config.wii_ip());
 
         Task::perform(
-            unblock(move || twbm_wiiload::send_file(&path, &wii_ip)),
+            unblock(move || twbm_core::wiiload::send_file(&path, &wii_ip)),
             |res| Message::Notify(res.into()),
         )
     }
@@ -297,7 +301,7 @@ impl AppState {
 
     pub fn download_txt_codes_task(&mut self, game: Game) -> Task<Message> {
         let game_id = game.id();
-        let config = self.config.contents.clone();
+        let config = self.config.clone();
 
         self.notifications.push(Notification::info(format!(
             "Downloading cheats for {}",
@@ -316,7 +320,7 @@ impl AppState {
 
     pub fn send_osc_app_via_wiiload_task(&mut self, app: OscApp) -> Task<Message> {
         let uri = <Box<str>>::from(app.archive_url());
-        let wii_ip = <Box<str>>::from(self.config.contents.wii_ip.as_str());
+        let wii_ip = <Box<str>>::from(self.config.wii_ip());
 
         self.notifications.push(Notification::info(format!(
             "Sending {} via wiiload",
@@ -324,11 +328,9 @@ impl AppState {
         )));
 
         Task::batch([
-            self.config
-                .update(ConfigMessage::Write)
-                .map(Message::Config),
+            update_config(&mut self.config, ConfigMessage::Write).map(Message::Config),
             Task::perform(
-                unblock(move || twbm_wiiload::download_and_send(&uri, &wii_ip)),
+                unblock(move || twbm_core::wiiload::download_and_send(&uri, &wii_ip)),
                 |res| Message::Notify(res.into()),
             ),
         ])
@@ -353,7 +355,7 @@ impl AppState {
     }
 
     pub fn install_osc_app_task(&mut self, app: OscApp) -> Task<Message> {
-        let Some(mount_point) = self.config.contents.mount_point.as_deref() else {
+        let Some(mount_point) = self.config.mount_point() else {
             return Task::none();
         };
 

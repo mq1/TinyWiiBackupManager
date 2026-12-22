@@ -3,7 +3,7 @@
 
 use crate::{message::Message, ui::components::search_bar::search_bar};
 use iced::Element;
-use twbm_osc::manager::OscAppList;
+use twbm_core::osc::manager::OscAppList;
 
 pub fn osc_app_search(apps: &OscAppList) -> Element<'_, Message> {
     search_bar(apps.search_term(), Message::SearchOscApps, "Search by Name")

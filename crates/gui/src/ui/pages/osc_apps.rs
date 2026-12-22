@@ -17,15 +17,14 @@ use iced::{
     widget::{Column, Row, column, container, rule, scrollable},
 };
 use itertools::Itertools;
-use twbm_common::config_contents::ViewAs;
-use twbm_osc::manager::OscAppManager;
+use twbm_core::{config::contents::ViewAs, osc::manager::OscAppManager};
 
-pub fn osc_apps(state: &AppState) -> Element<'_, Message> {
+pub fn osc_apps<'a>(state: &'a AppState) -> Element<'a, Message> {
     match &state.osc {
         OscAppManager::NotLoaded | OscAppManager::Loading => loading(),
         OscAppManager::Errored(e) => errored(e),
         OscAppManager::Loaded(apps) => {
-            let content: Element<'_, Message> = match state.config.contents.view_as {
+            let content: Element<'_, Message> = match state.config.view_as() {
                 ViewAs::Grid => apps
                     .iter()
                     .map(|app| osc_app_card(app, state.homebrew.get_by_dirname(app.slug())))

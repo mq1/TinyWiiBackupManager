@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::{message::Message, util::fs::recursive_file_scan};
+use crate::message::Message;
 use iced::Task;
 use rfd::AsyncFileDialog;
 use smol::unblock;
 use std::{ffi::OsStr, path::PathBuf};
-use twbm_common::util::sanitize_title;
-use twbm_games::{game::Game, import_entry::keep_valid_games};
+use twbm_core::{
+    games::{game::Game, import_entry::keep_valid_games},
+    util::{fs::recursive_file_scan, titles::sanitize_title},
+};
 use wii_disc_info::game_id::GameID;
 
 struct Filter<'a> {

@@ -3,8 +3,7 @@
 
 use smol::{channel::unbounded, stream::Stream};
 use std::path::Path;
-use twbm_http::download_file;
-use twbm_osc::manager::OscAppList;
+use twbm_core::{osc::manager::OscAppList, util::http::download_file};
 
 pub fn download_all_icons(apps: OscAppList, data_dir: &Path) -> impl Stream<Item = Box<str>> {
     let icons_dir = data_dir.join("osc-icons");

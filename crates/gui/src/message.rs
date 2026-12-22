@@ -2,17 +2,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::{
-    config::{Config, message::ConfigMessage},
-    long_operation::message::LongOperationsMessage,
-    notifications::notification::Notification,
-    ui::pages::Page,
+    config::message::ConfigMessage, long_operation::message::LongOperationsMessage,
+    notifications::notification::Notification, ui::pages::Page,
 };
 use std::{ffi::OsString, path::PathBuf};
-use twbm_driveinfo::DriveInfoState;
-use twbm_games::{game::Game, import_entry::ImportEntry, manager::GameManager};
-use twbm_homebrew::{app::HomebrewApp, manager::HomebrewAppManager};
-use twbm_osc::{app::OscApp, manager::OscAppManager};
-use twbm_toolbox::ToolboxItem;
+use twbm_core::{
+    config::Config,
+    drive_info::DriveInfoState,
+    games::{game::Game, import_entry::ImportEntry, manager::GameManager},
+    homebrew::{app::HomebrewApp, manager::HomebrewAppManager},
+    osc::{app::OscApp, manager::OscAppManager},
+    toolbox::ToolboxItem,
+};
 use wii_disc_info::game_id::GameID;
 
 #[cfg(feature = "check-for-updates")]

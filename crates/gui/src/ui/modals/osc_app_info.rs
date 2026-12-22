@@ -18,7 +18,7 @@ use iced::{
     widget::{column, image, row, rule, space, text},
 };
 use lucide_icons::iced::{icon_calendar, icon_notepad_text, icon_tag};
-use twbm_osc::app::OscApp;
+use twbm_core::osc::app::OscApp;
 
 pub fn osc_app_info(app: &OscApp) -> Element<'_, Message> {
     let content = row![

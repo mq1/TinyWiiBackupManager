@@ -15,7 +15,7 @@ use iced::{
     widget::{text, tooltip},
 };
 use lucide_icons::Icon;
-use twbm_osc::manager::OscAppManager;
+use twbm_core::osc::manager::OscAppManager;
 
 pub fn refresh_osc_button(state: &AppState) -> Element<'_, Message> {
     let mut refresh_btn = my_button().icon(Icon::RotateCw).kind(MyButtonKind::Toolbar);

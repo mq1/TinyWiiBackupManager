@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::{
-    config::{Config, ViewAs, message::ConfigMessage},
+    config::message::ConfigMessage,
     ui::components::dual_toggle::{DualToggleItem, dual_toggle},
 };
 use iced::Element;
 use lucide_icons::Icon;
+use twbm_core::config::{Config, contents::ViewAs};
 
 const VIEW_AS_GRID: DualToggleItem<'static, ConfigMessage> = DualToggleItem {
     icon: Icon::Grid,
@@ -24,7 +25,7 @@ const VIEW_AS_TABLE: DualToggleItem<'static, ConfigMessage> = DualToggleItem {
 
 pub fn view_as(config: &Config) -> Element<'_, ConfigMessage> {
     dual_toggle([
-        VIEW_AS_GRID.active(config.contents.view_as == ViewAs::Grid),
-        VIEW_AS_TABLE.active(config.contents.view_as == ViewAs::Table),
+        VIEW_AS_GRID.active(config.view_as() == ViewAs::Grid),
+        VIEW_AS_TABLE.active(config.view_as() == ViewAs::Table),
     ])
 }

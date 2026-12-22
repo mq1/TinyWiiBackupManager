@@ -7,8 +7,8 @@ use iced::{
     widget::{row, rule, space, text},
 };
 use lucide_icons::Icon;
-use twbm_homebrew::app::HomebrewApp;
-use twbm_osc::app::OscApp;
+use twbm_core::homebrew::app::HomebrewApp;
+use twbm_core::osc::app::OscApp;
 
 pub fn osc_app_row<'a>(
     app: &'a OscApp,

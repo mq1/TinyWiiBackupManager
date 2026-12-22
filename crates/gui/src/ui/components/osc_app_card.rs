@@ -11,8 +11,8 @@ use iced::{
 };
 use iced_palace::widget::ellipsized_text;
 use lucide_icons::{Icon, iced::icon_tag};
-use twbm_homebrew::app::HomebrewApp;
-use twbm_osc::app::OscApp;
+use twbm_core::homebrew::app::HomebrewApp;
+use twbm_core::osc::app::OscApp;
 
 pub fn osc_app_card<'a>(
     app: &'a OscApp,

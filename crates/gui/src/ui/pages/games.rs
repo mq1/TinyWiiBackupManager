@@ -18,11 +18,10 @@ use iced::{
     widget::{Column, Row, column, container, rule, scrollable},
 };
 use itertools::Itertools;
-use twbm_common::config_contents::ViewAs;
-use twbm_games::manager::GameManager;
+use twbm_core::{config::contents::ViewAs, games::manager::GameManager};
 
-pub fn games(state: &AppState) -> Element<'_, Message> {
-    if state.config.contents.mount_point.is_none() {
+pub fn games<'a>(state: &'a AppState) -> Element<'a, Message> {
+    if state.config.mount_point().is_none() {
         return no_drive();
     }
 
@@ -32,9 +31,9 @@ pub fn games(state: &AppState) -> Element<'_, Message> {
         GameManager::Loaded(games) => {
             let is_exporting = !matches!(state.long_operations.export, Status::Idle);
 
-            let content: Element<'_, Message> = match state.config.contents.view_as {
+            let content: Element<'_, Message> = match state.config.view_as() {
                 ViewAs::Grid => games
-                    .iter_by(state.config.contents.sort_by)
+                    .iter_by(state.config.sort_by())
                     .map(|game| game_card(game, is_exporting))
                     .collect::<Row<'_, _>>()
                     .spacing(10)
@@ -43,7 +42,7 @@ pub fn games(state: &AppState) -> Element<'_, Message> {
 
                 ViewAs::Table => my_card(
                     games
-                        .iter_by(state.config.contents.sort_by)
+                        .iter_by(state.config.sort_by())
                         .map(|game| game_row(game, is_exporting))
                         .intersperse_with(|| rule::horizontal(1).into())
                         .collect::<Column<'_, _>>(),

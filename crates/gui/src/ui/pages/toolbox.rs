@@ -16,9 +16,9 @@ use iced::{
 use lucide_icons::Icon;
 
 pub fn toolbox(state: &AppState) -> Element<'_, Message> {
-    let has_drive = state.config.contents.mount_point.is_some();
+    let has_drive = state.config.mount_point().is_some();
 
-    let tool_groups = twbm_toolbox::all()
+    let tool_groups = twbm_core::toolbox::all()
         .map(|tool_group| {
             let tools = tool_group
                 .items()
@@ -46,7 +46,7 @@ pub fn toolbox(state: &AppState) -> Element<'_, Message> {
     scrollable(
         column![
             has_drive.then_some(drive_info(state)),
-            wiiload(state),
+            wiiload(&state.config),
             convert(),
             has_drive.then_some(tool_groups)
         ]

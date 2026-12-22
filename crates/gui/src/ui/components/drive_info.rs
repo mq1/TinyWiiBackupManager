@@ -14,7 +14,7 @@ use iced::{
     widget::{column, row, text},
 };
 use lucide_icons::Icon;
-use twbm_driveinfo::{DriveInfo, DriveInfoState};
+use twbm_core::drive_info::{DriveInfo, DriveInfoState};
 
 fn fs_info(info: &DriveInfo) -> (bool, Icon, &'static str) {
     match info.fs_tier() {

@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::{
-    config::{Config, SortBy, message::ConfigMessage},
+    config::message::ConfigMessage,
     ui::components::dual_toggle::{DualToggleItem, dual_toggle},
 };
 use iced::Element;
 use lucide_icons::Icon;
+use twbm_core::config::{Config, contents::SortBy};
 
 fn sort_by_name(config: &Config) -> DualToggleItem<'static, ConfigMessage> {
-    let current_sort_by = config.contents.sort_by;
+    let current_sort_by = config.sort_by();
 
     let icon = match current_sort_by {
         SortBy::NameDescending => Icon::ArrowUpAZ,
@@ -35,7 +36,7 @@ fn sort_by_name(config: &Config) -> DualToggleItem<'static, ConfigMessage> {
 }
 
 fn sort_by_size(config: &Config) -> DualToggleItem<'static, ConfigMessage> {
-    let current_sort_by = config.contents.sort_by;
+    let current_sort_by = config.sort_by();
 
     let icon = match current_sort_by {
         SortBy::SizeDescending => Icon::ArrowUp01,

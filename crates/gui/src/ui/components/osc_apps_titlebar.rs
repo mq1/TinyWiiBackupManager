@@ -11,7 +11,7 @@ use iced::{
     Alignment, Element,
     widget::{row, space},
 };
-use twbm_osc::manager::OscAppList;
+use twbm_core::osc::manager::OscAppList;
 
 pub fn osc_apps_titlebar<'a>(apps: &'a OscAppList, state: &'a AppState) -> Element<'a, Message> {
     row![

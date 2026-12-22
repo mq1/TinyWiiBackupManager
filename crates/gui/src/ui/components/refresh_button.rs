@@ -11,9 +11,9 @@ use crate::{
 };
 use iced::{Element, widget::tooltip};
 use lucide_icons::Icon;
-use twbm_driveinfo::DriveInfoState;
-use twbm_games::manager::GameManager;
-use twbm_homebrew::manager::HomebrewAppManager;
+use twbm_core::{
+    drive_info::DriveInfoState, games::manager::GameManager, homebrew::manager::HomebrewAppManager,
+};
 
 pub fn refresh_button(state: &AppState) -> Element<'_, Message> {
     let mut refresh_btn = my_button().icon(Icon::RotateCw).kind(MyButtonKind::Toolbar);

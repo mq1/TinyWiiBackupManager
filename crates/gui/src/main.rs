@@ -15,8 +15,9 @@ mod ui;
 mod update;
 mod util;
 
-use crate::{state::AppState, ui::title::title, util::data_dir::get_data_dir};
+use crate::{state::AppState, ui::title::title};
 use lucide_icons::LUCIDE_FONT_BYTES;
+use twbm_core::data_dir::get_data_dir;
 
 #[cfg(any(target_os = "windows", target_os = "linux"))]
 #[inline]

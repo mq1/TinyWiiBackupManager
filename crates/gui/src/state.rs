@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::{
-    config::Config,
     long_operation::LongOperations,
     message::Message,
     notifications::notification_list::NotificationList,
@@ -13,11 +12,13 @@ use iced::{
     time::{self, milliseconds},
 };
 use std::path::Path;
-use twbm_common::config_contents::ThemePreference;
-use twbm_driveinfo::DriveInfoState;
-use twbm_games::{import_entry::ImportEntry, manager::GameManager};
-use twbm_homebrew::manager::HomebrewAppManager;
-use twbm_osc::manager::OscAppManager;
+use twbm_core::{
+    config::{Config, contents::ThemePreference},
+    drive_info::DriveInfoState,
+    games::{import_entry::ImportEntry, manager::GameManager},
+    homebrew::manager::HomebrewAppManager,
+    osc::manager::OscAppManager,
+};
 use wii_disc_info::game_id::GameID;
 
 #[cfg(feature = "check-for-updates")]
@@ -44,9 +45,11 @@ pub struct AppState {
 impl AppState {
     pub fn boot(data_dir: &'static Path) -> impl Fn() -> (Self, Task<Message>) {
         move || {
+            let config = Config::load(data_dir);
+
             let state = Self {
                 data_dir,
-                config: Config::default(),
+                config,
                 notifications: NotificationList::new(data_dir),
                 drive: DriveInfoState::Loading,
                 game_manager: GameManager::Loading,
@@ -82,7 +85,7 @@ impl AppState {
     }
 
     pub fn theme(&self) -> Option<Theme> {
-        match self.config.contents.theme_preference {
+        match self.config.theme_preference() {
             ThemePreference::System => theme::system(),
             ThemePreference::Light => Some(theme::light()),
             ThemePreference::Dark => Some(theme::dark()),

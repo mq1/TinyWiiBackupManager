@@ -17,11 +17,10 @@ use iced::{
     widget::{Column, Row, column, container, rule, scrollable},
 };
 use itertools::Itertools;
-use twbm_common::config_contents::ViewAs;
-use twbm_homebrew::manager::HomebrewAppManager;
+use twbm_core::{config::contents::ViewAs, homebrew::manager::HomebrewAppManager};
 
-pub fn homebrew_apps(state: &AppState) -> Element<'_, Message> {
-    if state.config.contents.mount_point.is_none() {
+pub fn homebrew_apps<'a>(state: &'a AppState) -> Element<'a, Message> {
+    if state.config.mount_point().is_none() {
         return no_drive();
     }
 
@@ -29,9 +28,9 @@ pub fn homebrew_apps(state: &AppState) -> Element<'_, Message> {
         HomebrewAppManager::Loading => loading(),
         HomebrewAppManager::Errored(e) => errored(e),
         HomebrewAppManager::Loaded(apps) => {
-            let content: Element<'_, Message> = match state.config.contents.view_as {
+            let content: Element<'_, Message> = match state.config.view_as() {
                 ViewAs::Grid => apps
-                    .iter_by(state.config.contents.sort_by)
+                    .iter_by(state.config.sort_by())
                     .map(|app| homebrew_app_card(app, state.osc.get_by_slug(app.dirname())))
                     .collect::<Row<'_, _>>()
                     .spacing(10)
@@ -39,7 +38,7 @@ pub fn homebrew_apps(state: &AppState) -> Element<'_, Message> {
                     .into(),
 
                 ViewAs::Table => my_card(
-                    apps.iter_by(state.config.contents.sort_by)
+                    apps.iter_by(state.config.sort_by())
                         .map(|app| homebrew_app_row(app, state.osc.get_by_slug(app.dirname())))
                         .intersperse_with(|| rule::horizontal(1).into())
                         .collect::<Column<'_, _>>(),

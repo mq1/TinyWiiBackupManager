@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Manuel Quarneti <mq1@ik.me>
 // SPDX-License-Identifier: GPL-3.0-only
 
-use crate::config::{PreferredLanguage, SortBy, ThemePreference, TxtCodesSource, ViewAs};
 use std::path::PathBuf;
+use twbm_core::config::contents::{
+    PreferredLanguage, SortBy, ThemePreference, TxtCodesSource, ViewAs,
+};
 
 #[derive(Debug, Clone)]
 pub enum ConfigMessage {
