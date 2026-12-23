@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use crate::games::game::Game;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use nod::{
     read::{DiscOptions, DiscReader},
     write::{DiscWriter, FormatOptions, ProcessOptions},
@@ -41,14 +41,9 @@ pub fn calc_sha1(game: &Game, send_progress: impl Fn(String)) -> Result<String> 
 
     let sha1 = finalization.sha1.context("Failed to calculate SHA1")?;
 
-    let msg = if twbm_sha1list::is_known(&sha1) {
-        format!(
-            "Hash match for {}!  -  SHA1 is well known, your dump is perfect",
-            game.title()
-        )
-    } else {
-        format!("Hash mismatch for {}", game.title())
-    };
+    if !twbm_sha1list::is_known(&sha1) {
+        bail!("No matching hash found for {}  -  game may be corrupted", game.title());
+    }
 
-    Ok(msg)
+    Ok(format!("Matching hash found for {}!  -  SHA1 is well known, your dump is perfect", game.title()))
 }
