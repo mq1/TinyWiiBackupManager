@@ -68,10 +68,6 @@ _package-windows arch upx:
     {{ if upx == "true" { f'upx --best "dist\TinyWiiBackupManager-{{version_name}}-windows-{{arch}}.exe"' } else { "" } }}
 
 [windows]
-_package-windows_noupx arch:
-    New-Item -ItemType Directory -Force -Path dist | Out-Null
-
-[windows]
 package-windows-x64 upx: (_package-windows "x64" upx)
 [windows]
 package-windows-arm64 upx: (_package-windows "arm64" upx)
