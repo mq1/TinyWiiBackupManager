@@ -17,7 +17,8 @@ const CURRENT_VERSION: Version = Version::new(
     parse_u64(env!("CARGO_PKG_VERSION_PATCH")),
 );
 
-const URL: &str = "https://api.github.com/repos/mq1/TinyWiiBackupManager/releases/latest";
+const URL: &str =
+    "https://github.com/mq1/TinyWiiBackupManager/releases/latest/download/version.txt";
 
 #[derive(Debug, Clone)]
 pub enum UpdatesManager {
@@ -27,30 +28,17 @@ pub enum UpdatesManager {
     Errored(String),
 }
 
-#[derive(serde::Deserialize)]
-struct Response<'a> {
-    tag_name: &'a str,
-}
-
 impl UpdatesManager {
     pub fn check() -> Self {
         if std::env::var("TWBM_DISABLE_UPDATES").is_ok_and(|v| v == "1") {
             return Self::NoUpdateAvailable;
         }
 
-        let res = (move || {
-            let resp = get_string(URL, GENERIC_API)?;
-            let resp = serde_json::from_str::<Response<'_>>(&resp)?;
-
-            let version = match resp.tag_name.strip_prefix('v') {
-                Some(v) => v,
-                None => resp.tag_name,
-            };
-
-            let version = Version::parse(version)?;
-
-            Ok::<_, anyhow::Error>(version)
-        })();
+        let res = get_string(URL, GENERIC_API).and_then(|s| {
+            let s = s.trim();
+            let v = Version::parse(s.strip_prefix('v').unwrap_or(s))?;
+            Ok(v)
+        });
 
         match res {
             Ok(v) if v > CURRENT_VERSION => Self::UpdateAvailable(v),
