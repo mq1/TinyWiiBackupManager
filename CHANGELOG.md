@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - ⬇️ Filter homebrew list for available updates from OSC (<https://github.com/mq1/TinyWiiBackupManager/issues/744>)
+- 💬 Change popup message for mis-matched hash (<https://github.com/mq1/TinyWiiBackupManager/pull/746>); thanks <https://github.com/leon332157>!
 
 ## [v6.3.0] - 2026-12-13
 
