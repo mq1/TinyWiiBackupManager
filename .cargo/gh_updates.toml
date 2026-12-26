@@ -1,0 +1,2 @@
+[env]
+TWBM_LATEST_VERSION_URL = "https://github.com/mq1/TinyWiiBackupManager/releases/latest/download/version.txt"

@@ -304,8 +304,6 @@ impl AppState {
                     .map(Message::LongOperations)
                     .chain(Task::done(Message::RefreshGamesAndApps))
             }
-
-            #[cfg(feature = "check-for-updates")]
             Message::GotUpdates(updates) => {
                 self.updates = updates;
                 Task::none()

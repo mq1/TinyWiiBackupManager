@@ -11,8 +11,6 @@ description.workspace = true
 
 [features]
 
-check-for-updates = ["dep:semver"]
-
 # bundled compression libraries
 static-nod = [
   "nod/compress-bzip2-static",
@@ -47,7 +45,7 @@ nod = { git = "https://github.com/wiidev/nod.git", branch = "fix-block-handling"
 ] }
 tempfile = "3"
 minreq = "3"
-semver = { version = "1", optional = true }
+semver = "1"
 wiiload = { version = "0.9", features = ["compression"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

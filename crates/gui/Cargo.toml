@@ -14,24 +14,11 @@ LegalCopyright = "Copyright © 2026 Manuel Quarneti. Licensed under GPL-3.0-only
 
 [features]
 default = ["twbm-core/native-tls", "twbm-core/static-nod"]
-check-for-updates = ["twbm-core/check-for-updates"]
 
-dist-appimage = [
-  "twbm-core/bundled-tls",
-  "twbm-core/static-nod",
-  "check-for-updates",
-]
+dist-appimage = ["twbm-core/bundled-tls", "twbm-core/static-nod"]
 dist-flatpak = ["twbm-core/native-tls"]
-dist-windows = [
-  "twbm-core/native-tls",
-  "twbm-core/static-nod",
-  "check-for-updates",
-]
-dist-macos = [
-  "twbm-core/native-tls",
-  "twbm-core/static-nod",
-  "check-for-updates",
-]
+dist-windows = ["twbm-core/native-tls", "twbm-core/static-nod"]
+dist-macos = ["twbm-core/native-tls", "twbm-core/static-nod"]
 
 [dependencies]
 twbm-core = { path = "../core" }

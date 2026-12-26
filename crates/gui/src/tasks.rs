@@ -29,10 +29,9 @@ use twbm_core::{
         has_update_partition::has_update_partition, import::import_game, manager::GameManager,
     },
 };
-use twbm_core::{drive_info::DriveInfoState, homebrew::manager::HomebrewAppManager};
-
-#[cfg(feature = "check-for-updates")]
-use twbm_core::updates::UpdatesManager;
+use twbm_core::{
+    drive_info::DriveInfoState, homebrew::manager::HomebrewAppManager, updates::UpdatesManager,
+};
 
 impl AppState {
     pub fn init_task(&self) -> Task<Message> {
@@ -44,11 +43,7 @@ impl AppState {
                 unblock(|| OscAppManager::load(self.data_dir, false)),
                 Message::GotOsc,
             ),
-            #[cfg(feature = "check-for-updates")]
-            Task::perform(
-                unblock(move || UpdatesManager::check()),
-                Message::GotUpdates,
-            ),
+            Task::perform(unblock(UpdatesManager::check), Message::GotUpdates),
         ])
     }
 

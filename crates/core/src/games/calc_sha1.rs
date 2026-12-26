@@ -42,8 +42,14 @@ pub fn calc_sha1(game: &Game, send_progress: impl Fn(String)) -> Result<String> 
     let sha1 = finalization.sha1.context("Failed to calculate SHA1")?;
 
     if !twbm_sha1list::is_known(&sha1) {
-        bail!("No matching hash found for {}  -  game may be corrupted", game.title());
+        bail!(
+            "No matching hash found for {}  -  game may be corrupted",
+            game.title()
+        );
     }
 
-    Ok(format!("Matching hash found for {}!  -  SHA1 is well known, your dump is perfect", game.title()))
+    Ok(format!(
+        "Matching hash found for {}!  -  SHA1 is well known, your dump is perfect",
+        game.title()
+    ))
 }

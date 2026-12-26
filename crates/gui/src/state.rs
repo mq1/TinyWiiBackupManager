@@ -18,11 +18,9 @@ use twbm_core::{
     games::{import_entry::ImportEntry, manager::GameManager},
     homebrew::manager::HomebrewAppManager,
     osc::manager::OscAppManager,
+    updates::UpdatesManager,
 };
 use wii_disc_info::game_id::GameID;
-
-#[cfg(feature = "check-for-updates")]
-use twbm_core::updates::UpdatesManager;
 
 pub struct AppState {
     pub config: Config,
@@ -37,8 +35,6 @@ pub struct AppState {
     pub import_queue: Vec<ImportEntry>,
     pub osc: OscAppManager,
     pub animation_state: bool,
-
-    #[cfg(feature = "check-for-updates")]
     pub updates: UpdatesManager,
 }
 
@@ -60,8 +56,6 @@ impl AppState {
                 osc: OscAppManager::NotLoaded,
                 animation_state: false,
                 long_operations: LongOperations::new(),
-
-                #[cfg(feature = "check-for-updates")]
                 updates: UpdatesManager::Loading,
             };
 

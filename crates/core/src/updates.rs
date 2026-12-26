@@ -17,8 +17,12 @@ const CURRENT_VERSION: Version = Version::new(
     parse_u64(env!("CARGO_PKG_VERSION_PATCH")),
 );
 
-const URL: &str =
-    "https://github.com/mq1/TinyWiiBackupManager/releases/latest/download/version.txt";
+const LATEST_VERSION_URL: Option<&str> = {
+    match option_env!("TWBM_LATEST_VERSION_URL") {
+        Some(url) if !url.is_empty() => Some(url),
+        _ => None,
+    }
+};
 
 #[derive(Debug, Clone)]
 pub enum UpdatesManager {
@@ -30,20 +34,31 @@ pub enum UpdatesManager {
 
 impl UpdatesManager {
     pub fn check() -> Self {
+        let Some(url) = LATEST_VERSION_URL else {
+            return Self::NoUpdateAvailable;
+        };
+
         if std::env::var("TWBM_DISABLE_UPDATES").is_ok_and(|v| v == "1") {
             return Self::NoUpdateAvailable;
         }
 
-        let res = get_string(URL, GENERIC_API).and_then(|s| {
-            let s = s.trim();
-            let v = Version::parse(s.strip_prefix('v').unwrap_or(s))?;
-            Ok(v)
-        });
+        let resp = match get_string(url, GENERIC_API) {
+            Ok(s) => s,
+            Err(e) => return Self::Errored(e.to_string()),
+        };
 
-        match res {
-            Ok(v) if v > CURRENT_VERSION => Self::UpdateAvailable(v),
-            Ok(_) => Self::NoUpdateAvailable,
-            Err(e) => Self::Errored(e.to_string()),
+        let trimmed = resp.trim();
+        let version_s = trimmed.strip_prefix('v').unwrap_or(trimmed);
+
+        let version = match Version::parse(version_s) {
+            Ok(v) => v,
+            Err(e) => return Self::Errored(e.to_string()),
+        };
+
+        if version > CURRENT_VERSION {
+            Self::UpdateAvailable(version)
+        } else {
+            Self::NoUpdateAvailable
         }
     }
 }

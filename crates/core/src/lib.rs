@@ -8,8 +8,6 @@ pub mod games;
 pub mod homebrew;
 pub mod osc;
 pub mod toolbox;
+pub mod updates;
 pub mod util;
 pub mod wiiload;
-
-#[cfg(feature = "check-for-updates")]
-pub mod updates;

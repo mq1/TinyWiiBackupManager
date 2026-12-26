@@ -14,12 +14,9 @@ use iced::{
     widget::{column, space, tooltip},
 };
 use lucide_icons::Icon;
-
-#[cfg(feature = "check-for-updates")]
 use twbm_core::updates::UpdatesManager;
 
 pub fn sidebar(state: &AppState) -> Element<'_, Message> {
-    #[cfg(feature = "check-for-updates")]
     let app_updates: Element<'_, Message> = match &state.updates {
         UpdatesManager::UpdateAvailable(v) => tooltip(
             my_sidebar_button(&[Icon::BellPlus]).on_press_with(|| {
@@ -33,9 +30,6 @@ pub fn sidebar(state: &AppState) -> Element<'_, Message> {
         .into(),
         _ => None::<Element<'_, Message>>.into(),
     };
-
-    #[cfg(not(feature = "check-for-updates"))]
-    let app_updates = None::<Element<'_, Message>>;
 
     column![
         tooltip(

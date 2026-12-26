@@ -6,6 +6,7 @@ use crate::{
     notifications::notification::Notification, ui::pages::Page,
 };
 use std::{ffi::OsString, path::PathBuf};
+use twbm_core::updates::UpdatesManager;
 use twbm_core::{
     config::Config,
     drive_info::DriveInfoState,
@@ -15,9 +16,6 @@ use twbm_core::{
     toolbox::ToolboxItem,
 };
 use wii_disc_info::game_id::GameID;
-
-#[cfg(feature = "check-for-updates")]
-use twbm_core::updates::UpdatesManager;
 
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -79,7 +77,5 @@ pub enum Message {
     GotUpdatePartitionCheckResult(bool),
     AskConfirmScrub(Game),
     Scrub(Game),
-
-    #[cfg(feature = "check-for-updates")]
     GotUpdates(UpdatesManager),
 }
