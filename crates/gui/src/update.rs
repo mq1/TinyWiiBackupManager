@@ -269,7 +269,7 @@ impl AppState {
             }
             Message::TriggerImport => self.trigger_import_task(),
             Message::FileDropped(path) => match self.current_page {
-                Page::Games => {
+                Page::Games | Page::ImportQueue => {
                     Task::perform(unblock(move || ImportEntry::new(path)), |res| match res {
                         Ok(entry) => Message::PickedGames(vec![entry]),
                         Err(e) => Message::Notify(e.into()),
